@@ -13,7 +13,7 @@ Companion server baseline: v2.36.0,
 | 3 — Batch bridge | IN_PROGRESS | Managed worker opt-in + manifest/nonce auth + registry + guards implemented; 10 cold `batch-gpu` launches and a `batch-cpu` worker pass (server Phase 6); GUI regression pending |
 | 4 — Supervisor hooks | PASS | Authenticated safe-exit route added; 342 routes (338 upstream + 4 additive); compile + supervisor lifecycle smoke pass |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; capability matrix 115 batch-gpu verified + 1 blocked (GUI-only SceneView focus); animation/UI/prefab/edge routes and headless EditMode/PlayMode test runs pass via CLI and MCP `_meta.project` |
-| 6 — Native previews | IN_PROGRESS | Additive `preview/ui` + deferred `preview/uitk` routes and `mano_preview_ui`: isolated uGUI prefab/scene, TMP LiberationSans SDF and **UI Toolkit prefab+scene UIDocument** captures decoded, scene/open/untitled guards, approximate labels, source hashes unchanged; UI Toolkit runtime interaction, state variants and runtime preview pending |
+| 6 — Native previews | IN_PROGRESS | Additive `preview/ui` + deferred `preview/uitk` routes and `mano_preview_ui`: isolated uGUI prefab/scene, TMP LiberationSans SDF and **UI Toolkit prefab+scene UIDocument** captures decoded, scene/open/untitled guards, approximate labels, source hashes unchanged; `Runtime/ManoPlayerCapture.cs` helper added for composed player-frame capture via `manou player capture`; UI Toolkit runtime interaction, state variants and interactive player input pending |
 | 7+ | pending | advanced/execution/workbench/release |
 
 - Working branch: `mano/development`
@@ -337,6 +337,27 @@ parity remains a separate, explicitly unverified caveat.
   `scripts/headless-ui-preview-smoke.mjs`. The server capability matrix records
   `mano_preview_ui` as `implemented_unverified` because state variants and
   runtime preview remain pending.
+
+### Optional runtime player capture helper (Phase 8 support)
+
+- Added `Runtime/ManoPlayerCapture.cs` and
+  `Runtime/Mano.UnityMcp.Runtime.asmdef` (assembly `Mano.UnityMcp.Runtime`), a
+  dormant player-build helper activated only by `-manoCapturePath` and
+  `-manoCaptureFrames`. It waits a few frames, captures the composed frame with
+  `ScreenCapture` (texture method, file fallback), writes PNG, logs
+  `[mano-runtime-capture] ...`, and quits the player with exit 0/1.
+- The assembly must be included in player builds; projects pick it up from the
+  package without referencing it from scene code. Builds made before this
+  helper was added must be rebuilt. Batchmode player capture wrote black pixels
+  in the tested environment; composed frames require an explicit windowed
+  D3D11 player, which `manou player capture` launches.
+- Verified end-to-end on Windows 11 x64, Unity 6000.6.0f1,
+  StandaloneWindows64 Release: Editor-authored magenta camera + blue uGUI
+  overlay scene, built player, CLI capture, 12 assertions, 320x1080 PNG with
+  magenta corner and blue center, player exit 0. Evidence (server repository):
+  `docs/evidence/phase-8/player-capture-helper-smoke.json` and
+  `scripts/headless-player-capture-smoke.mjs`. No Unity Editor GUI window is
+  opened; the explicit player window is short-lived.
 
 ### Graphics-device capture guard and batch-cpu verification (Phase 6)
 
