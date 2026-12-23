@@ -267,6 +267,10 @@ namespace UnityMCP.Editor
                     { sourceKind, sourcePath },
                     { "canvasCount", activeCanvasCount },
                     { "convertedOverlayCanvases", convertedOverlayCanvases },
+                    { "approximate", convertedOverlayCanvases > 0 },
+                    { "approximationReason", convertedOverlayCanvases > 0
+                        ? "ScreenSpaceOverlay canvases were converted to ScreenSpaceCamera on the isolated copy for camera capture; this is not a composed Game View overlay capture."
+                        : "" },
                     { "source", "native uGUI isolated additive scene / ScreenSpaceCamera RenderTexture" }
                 };
                 return result;

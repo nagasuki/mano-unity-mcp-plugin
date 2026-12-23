@@ -288,6 +288,10 @@ parity remains a separate, explicitly unverified caveat.
   RenderTexture then encodes PNG. Cleanup destroys preview objects/textures,
   restores `RenderTexture.active` and the previous active scene, and closes the
   temporary scene without saving. No source prefab/scene file is saved.
+- Overlay-canvas conversion is labeled approximate: the route result includes
+  `convertedOverlayCanvases`, `approximate` and `approximationReason`; the MCP
+  metadata exposes `approximate:true` when any ScreenSpaceOverlay canvas was
+  converted, and notes this is not an exact composed Game View capture.
 - Verified through the server MCP smoke on Unity 6000.6.0f1 batch-gpu:
   - prefab and scene inputs each returned 2 PNG blocks for 320x180/1280x720 with
     matching IHDR dimensions and per-size `ui-prefab-capture` / `ui-scene-capture`
@@ -300,9 +304,15 @@ parity remains a separate, explicitly unverified caveat.
     scene with no preview-only objects; an already-open scene returned
     structured `scene_already_open`; missing prefab returned `asset_not_found`;
     non-default state was rejected.
-  - dedicated smoke: 33 assertions, 2 image blocks per input.
+  - dedicated smoke: 35 assertions, 2 image blocks per input; overlay
+    conversion labels were asserted for both prefab and scene captures.
+- TMP probe (not a TMP preview claim): TMP assemblies/types are present, but
+  `TMP_FontAsset.CreateFontAsset(LegacyRuntime.ttf)` returned null and TMP
+  Essential Resources are not imported in the fixture. TMP rendering remains
+  unverified.
 - Evidence (server repository):
-  `docs/evidence/phase-6/ui-prefab-preview-smoke.json` and
+  `docs/evidence/phase-6/ui-prefab-preview-smoke.json`,
+  `docs/evidence/phase-6/tmp-fixture-probe.json` and
   `scripts/headless-ui-preview-smoke.mjs`. The server capability matrix records
   `mano_preview_ui` as `implemented_unverified` because state variants,
   TMP-specific fixture coverage and UI Toolkit remain pending.
