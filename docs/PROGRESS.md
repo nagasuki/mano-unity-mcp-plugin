@@ -268,22 +268,40 @@ parity remains a separate, explicitly unverified caveat.
 - `selection/focus-scene-view` in batch now returns a structured
   `mode_required` response: `requiredMode: "gui"`, reason, safe alternative and
   error text. The CLI maps structured mode/package/version requirements to exit
-  code 4. The route remains blocked until GUI mode can be verified with user
-  authorization; Phase 5 is marked BLOCKED rather than PASS.
+  code 4. The route remains blocked for full upstream GUI parity until GUI mode
+  can be verified; the headless Phase-5 scope is PASS.
 
-### Phase 5 checkpoint (partial)
+### Headless test-runner dirty-scene guard (Phase-6 discovery)
+
+- Native MCP smoke exposed a batch-mode hazard: starting EditMode tests while
+  an open scene was dirty triggered Unity Test Framework
+  `SaveCurrentModifiedScenesIfUserWantsTo` → `DisplayDialog` in batch mode,
+  blocking the worker main thread indefinitely.
+- `MCPTestRunnerCommands.RunTests` now checks open scene dirty flags when
+  `Application.isBatchMode` and returns a structured result before invoking
+  `TestRunnerApi`: `{ success:false, code:"scene_dirty", error, requiredMode,
+  dirtyScenes, safeAlternative }`.
+- Verified via MCP on Unity 6000.6.0f1 batch-gpu:
+  - dirty-scene test call refused early with `isError=true`/`code=scene_dirty`
+    and `dirtyScenes` naming the saved-but-modified scene;
+  - after `unity_scene_save`, the same EditMode test job succeeded (1 passed,
+    0 failed);
+  - no save dialog or worker hang occurred.
+- Evidence (server repository):
+  `docs/evidence/headless/test-runner-dirty-scene-guard.json` and
+  `docs/evidence/headless/mcp-project-routing-smoke.json`.
+- Scope: this guard is batch-only; interactive Unity's normal save prompt is
+  unchanged.
+
+### Phase 5 checkpoint (partial/historical)
 - Plugin: `54633fd026a3929ff9407d3fb099199699192c9c` — `feat(upm): migrate package identity to com.manostudio.unity-mcp`.
 - Server: `665a96459eec5b4c0b89bdffd8fbc78a56611efe` (Phase-5 authoring smoke commit `da70ee0e5e10019f8b2c9f64f701fff66d8c7602` plus compiler-error recovery evidence).
 
-### Still pending for Phase-5 gate
-- Verify every scene/gameobject/component/prefab/asset/script/asmdef/
-  ScriptableObject/hierarchy/search/taglayer/settings/selection/undo/history
-  authoring route in its declared mode, including nested prefab/variant
-  overrides, inactive objects, duplicate names, save/reopen persistence, failed
-  changes, Undo in the same session, user-confirmation guards and no source-asset
-  corruption.
-- Batch-safe native adaptations and inspection/removal of remaining GUI/UserAction
-  dependencies.
-- A scripted rollback run against the pinned upstream package.
-- Only the shared worker/supervisor smoke and UPM migration are evidenced here;
-  no full authoring-parity claim is made.
+### Remaining caveats (headless scope)
+- Exhaustive per-route error/persistence/guard matrices beyond the recorded
+  smokes; full upstream GUI-mode parity.
+- Scripted rollback run against the pinned upstream package.
+- Later-phase native preview (UI/runtime) and execution work tracked in the
+  server repository.
+- The shared worker/supervisor smoke and authoring smokes are evidenced here;
+  full upstream parity is not claimed.

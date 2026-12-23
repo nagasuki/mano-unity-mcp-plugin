@@ -6,6 +6,7 @@ using System.Reflection;
 using UnityEditor;
 using UnityEditor.TestTools.TestRunner.Api;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace UnityMCP.Editor
 {
@@ -131,6 +132,39 @@ namespace UnityMCP.Editor
                 {
                     { "error", "Cannot run tests while scripts are compiling. Wait for compilation to finish." }
                 };
+            }
+
+            // Unity Test Framework's SaveModifiedSceneTask calls
+            // SaveCurrentModifiedScenesIfUserWantsTo. In batch mode that opens a
+            // modal save dialog which cannot be answered and blocks the worker's
+            // main thread forever. Refuse early with an actionable result instead.
+            if (Application.isBatchMode)
+            {
+                var dirtyScenes = new List<Dictionary<string, object>>();
+                for (int index = 0; index < SceneManager.sceneCount; index++)
+                {
+                    var scene = SceneManager.GetSceneAt(index);
+                    if (!scene.isDirty) continue;
+                    dirtyScenes.Add(new Dictionary<string, object>
+                    {
+                        { "name", scene.name },
+                        { "path", scene.path },
+                        { "untitled", string.IsNullOrEmpty(scene.path) }
+                    });
+                }
+
+                if (dirtyScenes.Count > 0)
+                {
+                    return new Dictionary<string, object>
+                    {
+                        { "success", false },
+                        { "code", "scene_dirty" },
+                        { "error", "Cannot start Unity Test Runner in batch mode while scenes have unsaved changes: the Test Framework's save task would block on a dialog that cannot be answered headlessly. Save or discard the dirty scene(s) before running tests." },
+                        { "requiredMode", "saved_or_empty_scene" },
+                        { "dirtyScenes", dirtyScenes },
+                        { "safeAlternative", "Call unity_scene_save for each named dirty scene (or save an untitled scene to an Assets path), then re-run the test job. Use unity_scene_new to discard unsaved changes explicitly when allowed." }
+                    };
+                }
             }
 
             // Parse mode
