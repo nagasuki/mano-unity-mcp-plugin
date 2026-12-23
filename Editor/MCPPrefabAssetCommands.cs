@@ -445,7 +445,12 @@ namespace UnityMCP.Editor
             if (string.IsNullOrEmpty(assetPath))
                 return new { error = "assetPath is required" };
 
+            // The published tool schema names this field `prefabPath`; the handler
+            // historically read only `parentPrefabPath`, so the documented field
+            // silently added the child to the root. Accept both spellings.
             string parentPrefabPath = GetString(args, "parentPrefabPath");
+            if (string.IsNullOrEmpty(parentPrefabPath))
+                parentPrefabPath = GetString(args, "prefabPath");
             string name = GetString(args, "name");
             if (string.IsNullOrEmpty(name))
                 return new { error = "name is required" };

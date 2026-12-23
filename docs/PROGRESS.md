@@ -12,7 +12,7 @@ Companion server baseline: v2.36.0,
 | 0 — Baseline | PASS | License/NOTICE, route generator 338 baseline, Node + 26 native suites |
 | 3 — Batch bridge | IN_PROGRESS | Managed worker opt-in + manifest/nonce auth + registry + guards implemented; 10 cold launches pass; GUI regression/null-device tests pending |
 | 4 — Supervisor hooks | PASS | Authenticated safe-exit route added; 340 routes; compile + supervisor lifecycle smoke pass |
-| 5 — Authoring parity | IN_PROGRESS | UPM identity migration tested; 67/116 authoring tools now have native batch-gpu smoke coverage; ScriptableObject MonoScript guard added; prefab/animation/UI/delete coverage pending |
+| 5 — Authoring parity | IN_PROGRESS | UPM identity migration tested; 86/116 authoring tools have native batch-gpu smoke coverage; prefab asset/variant/nested overrides verified; ScriptableObject + asmdef + prefab-argument guards added; animation/UI pending |
 | 6+ | pending | preview/advanced/execution/workbench/release |
 
 - Working branch: `mano/development`
@@ -214,6 +214,27 @@ verification is still required.
   - full details run: 94 supervisor tool calls, 60 unique tools, 4 explicit
     assertions, final status pass (server repository script/evidence).
 - This is an intentional additive safety guard, not an upstream parity claim.
+
+### Additional Phase-5 guard fixes found during native smoke
+- `asmdef/create` and `asmdef/set-platforms` now refuse to write both
+  includePlatforms and excludePlatforms (Unity would reject the project with
+  "Both 'excludePlatforms' and 'includePlatforms' are set."). Error code
+  `platform_lists_exclusive`; the file is not rewritten.
+- `asmdef/create` and `asmdef/create-ref` now refuse more than one
+  `.asmdef`/`.asmref` in the same folder (Unity error: "Folder ... contains
+  multiple assembly definition files"). Error code `assembly_folder_conflict`.
+  The asmref smoke now creates its reference in a separate folder.
+- `prefab/add-gameobject` now honours the schema's documented `prefabPath` as a
+  fallback for the legacy undocumented `parentPrefabPath`, so adding a child
+  under a nested prefab object no longer silently attaches it to the root.
+- Native prefab smoke (server repository
+  `docs/evidence/phase-5/prefab-smoke.json`): 88 calls, 30 unique tools, 28
+  assertions, pass. Covers all 18 prefab asset/variant tools and
+  `gameobject_delete`, including nested prefab variant override propagation,
+  apply/revert/transfer variant overrides, instance apply/revert overrides,
+  unpack, reference wiring/clear, and add/remove prefab components/children.
+- Coverage is now 86/116 authoring tools; remaining are 25 animation and 5 UI
+  tools. No capability-matrix entry is promoted yet.
 
 ### Phase 5 checkpoint (partial)
 - Plugin: `54633fd026a3929ff9407d3fb099199699192c9c` — `feat(upm): migrate package identity to com.manostudio.unity-mcp`.

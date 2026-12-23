@@ -88,6 +88,19 @@ repository's `docs/DECISIONS.md` and are referenced rather than duplicated.
   Mano requirement that authoring operations fail without corrupting assets;
   the route's error behavior is tracked as a Mano modification.
 
+## P-009 — Reject authoring states Unity cannot compile or serialise
+- Status: implemented in Phase 5 after native smoke failures.
+- `asmdef/create` and `asmdef/set-platforms` reject non-empty includePlatforms
+  plus excludePlatforms (`platform_lists_exclusive`).
+- `asmdef/create` and `asmdef/create-ref` reject a folder already containing
+  any `.asmdef` or `.asmref` (`assembly_folder_conflict`).
+- `prefab/add-gameobject` accepts the published `prefabPath` field as the
+  parent; the legacy `parentPrefabPath` remains supported.
+- These are additive fail-closed guards. They intentionally differ from the
+  pinned upstream handlers where those handlers could leave a project unable to
+  compile or silently ignore the documented argument. Native evidence is in the
+  server repository Phase-5 smoke reports.
+
 ## P-003 — Optional integrations stay optional
 - Status: accepted
 - Package-gated families (ProBuilder, UMA, Amplify, Shader Graph, VFX Graph,

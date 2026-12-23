@@ -41,14 +41,27 @@ namespace UnityMCP.Editor
             if (File.Exists(fullPath))
                 return new { error = $"Assembly definition already exists at '{path}'. Use asmdef/info to inspect or asmdef/update to modify it." };
 
+            var folderConflict = AssemblyDefinitionFolderConflict(fullPath);
+            if (folderConflict != null)
+                return new { error = folderConflict, code = "assembly_folder_conflict" };
+
+            var includePlatforms = BuildStringList(args, "includePlatforms");
+            var excludePlatforms = BuildStringList(args, "excludePlatforms");
+            if (includePlatforms.Count > 0 && excludePlatforms.Count > 0)
+                return new
+                {
+                    error = "includePlatforms and excludePlatforms are mutually exclusive in Unity; provide only one list (an empty list is allowed).",
+                    code = "platform_lists_exclusive",
+                };
+
             // Build the asmdef JSON
             var asmdef = new Dictionary<string, object>
             {
                 { "name", asmName },
                 { "rootNamespace", args.ContainsKey("rootNamespace") ? args["rootNamespace"].ToString() : "" },
                 { "references", BuildStringList(args, "references") },
-                { "includePlatforms", BuildStringList(args, "includePlatforms") },
-                { "excludePlatforms", BuildStringList(args, "excludePlatforms") },
+                { "includePlatforms", includePlatforms },
+                { "excludePlatforms", excludePlatforms },
                 { "allowUnsafeCode", GetBool(args, "allowUnsafeCode", false) },
                 { "overrideReferences", GetBool(args, "overrideReferences", false) },
                 { "precompiledReferences", BuildStringList(args, "precompiledReferences") },
@@ -342,6 +355,20 @@ namespace UnityMCP.Editor
             if (args.ContainsKey("excludePlatforms"))
                 asmdef["excludePlatforms"] = BuildStringList(args, "excludePlatforms").Cast<object>().ToList();
 
+            // Unity rejects an asmdef that sets both lists: "Both 'excludePlatforms'
+            // and 'includePlatforms' are set." Fail here without rewriting the
+            // file, rather than leaving a project that cannot compile.
+            var resultingInclude = asmdef.ContainsKey("includePlatforms") && asmdef["includePlatforms"] is List<object> includeList
+                ? includeList : new List<object>();
+            var resultingExclude = asmdef.ContainsKey("excludePlatforms") && asmdef["excludePlatforms"] is List<object> excludeList
+                ? excludeList : new List<object>();
+            if (resultingInclude.Count > 0 && resultingExclude.Count > 0)
+                return new
+                {
+                    error = "includePlatforms and excludePlatforms are mutually exclusive in Unity; clear one list before setting the other.",
+                    code = "platform_lists_exclusive",
+                };
+
             json = FormatAsmdefJson(asmdef);
             File.WriteAllText(fullPath, json);
             AssetDatabase.ImportAsset(path);
@@ -465,6 +492,10 @@ namespace UnityMCP.Editor
             if (File.Exists(fullPath))
                 return new { error = $"Assembly reference already exists at '{path}'" };
 
+            var folderConflict = AssemblyDefinitionFolderConflict(fullPath);
+            if (folderConflict != null)
+                return new { error = folderConflict, code = "assembly_folder_conflict" };
+
             // Resolve to GUID format
             string resolvedRef = ResolveAssemblyReference(targetAssembly);
 
@@ -490,6 +521,26 @@ namespace UnityMCP.Editor
         }
 
         // ─── Helpers ───
+
+        /// <summary>
+        /// Unity refuses to compile a project whose folder contains more than one
+        /// .asmdef/.asmref ("Folder contains multiple assembly definition files").
+        /// Check before writing so the route cannot leave the project unable to
+        /// compile.
+        /// </summary>
+        private static string AssemblyDefinitionFolderConflict(string fullPath)
+        {
+            string dir = Path.GetDirectoryName(fullPath);
+            if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) return null;
+            var candidates = Directory.GetFiles(dir, "*.asmdef").Concat(Directory.GetFiles(dir, "*.asmref"));
+            foreach (string candidate in candidates)
+            {
+                if (string.Equals(Path.GetFullPath(candidate), Path.GetFullPath(fullPath), StringComparison.OrdinalIgnoreCase))
+                    continue;
+                return $"Folder '{dir}' already contains assembly definition file '{Path.GetFileName(candidate)}'. Unity allows only one .asmdef or .asmref per folder; use a different folder.";
+            }
+            return null;
+        }
 
         private static void EnsureDirectoryExists(string filePath)
         {
