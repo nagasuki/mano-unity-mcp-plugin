@@ -149,3 +149,16 @@ repository's `docs/DECISIONS.md` and are referenced rather than duplicated.
 - Verified: readback detail resolution 1024, paint 832 density sum, seeded
   scatter 262,167 pixels/sum 1,048,668, then clear sum 0.
 - Evidence: server `docs/evidence/phase-7/terrain-details-holes-grid-smoke.json`.
+
+## P-014 — Profiler frame-data resolves -1 and omitted frameIndex to latest
+- Status: implemented and verified via the server Play Mode profiler smoke
+  (2026-12-24).
+- The tool schema documents frameIndex -1 as latest. The handler previously
+  converted only an omitted argument to lastFrameIndex; explicit -1 hit the
+  range check. It now defaults to -1 and maps any negative value to
+  ProfilerDriver.lastFrameIndex before validation.
+- Verified: Play Mode enter/pause/resume/stop with editor-state checks; latest
+  frame via -1 and omitted frameIndex returned main-thread timing samples and
+  hierarchy items. Frame Debugger events/detail remain headless-limited because
+  batchmode produced no rendered Game-view events.
+- Evidence: server `docs/evidence/phase-8/playmode-profiler-smoke.json`.

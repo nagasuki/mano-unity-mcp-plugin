@@ -460,3 +460,21 @@ parity remains a separate, explicitly unverified caveat.
 - Evidence (server repository):
   `docs/evidence/phase-7/terrain-details-holes-grid-smoke.json`,
   `docs/evidence/phase-7/rust-checks-terrain-holes.json`.
+
+### Play Mode profiler frame-index fix
+
+- `profiler/frame-data` now resolves `frameIndex:-1` (the schema default for
+  "latest") and an omitted frameIndex to `ProfilerDriver.lastFrameIndex`.
+  Previously the schema default reached the range check unchanged and returned
+  "Frame -1 out of range".
+- Verified via server `scripts/headless-playmode-profiler-smoke.mjs` on Unity
+  6000.6.0f1 batch-gpu: Play Mode play/pause-toggle/stop transitions were
+  checked through editor state; with the profiler enabled, both explicit -1 and
+  omitted frame indexes returned the latest main-thread frame with timing
+  samples and hierarchy items (PlayerLoop, UpdateScene, BatchModeUpdate, ...).
+- Headless limitation: Frame Debugger enable/disable works, but no Game-view
+  frame render is produced in batchmode, so `debugger/events` remained empty
+  even while playing; event and event-detail tools still need a rendered frame
+  or an interactive Game view.
+- Evidence (server repository):
+  `docs/evidence/phase-8/playmode-profiler-smoke.json`.

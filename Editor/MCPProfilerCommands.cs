@@ -177,7 +177,11 @@ namespace UnityMCP.Editor
 
             int frameIndex = args.ContainsKey("frameIndex")
                 ? Convert.ToInt32(args["frameIndex"])
-                : (int)ProfilerDriver.lastFrameIndex;
+                : -1;
+            // The tool schema documents -1 as "latest frame"; older callers may
+            // omit frameIndex. Resolve both to the latest recorded frame.
+            if (frameIndex < 0)
+                frameIndex = (int)ProfilerDriver.lastFrameIndex;
 
             int threadIndex = args.ContainsKey("threadIndex")
                 ? Convert.ToInt32(args["threadIndex"])
