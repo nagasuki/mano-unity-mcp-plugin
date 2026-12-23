@@ -13,7 +13,7 @@ Companion server baseline: v2.36.0,
 | 3 — Batch bridge | IN_PROGRESS | Managed worker opt-in + manifest/nonce auth + registry + guards implemented; 10 cold `batch-gpu` launches and a `batch-cpu` worker pass (server Phase 6); GUI regression pending |
 | 4 — Supervisor hooks | PASS | Authenticated safe-exit route added; 341 routes (338 upstream + 3 additive); compile + supervisor lifecycle smoke pass |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; capability matrix 115 batch-gpu verified + 1 blocked (GUI-only SceneView focus); animation/UI/prefab/edge routes and headless EditMode/PlayMode test runs pass via CLI and MCP `_meta.project` |
-| 6 — Native previews | IN_PROGRESS | Additive `preview/ui` route and `mano_preview_ui`: isolated uGUI prefab **and additive scene** captures at 320x180/1280x720 decoded (magenta swatch, legacy Text pixels), scene-already-open rejection, source hashes unchanged; TMP/UI Toolkit, state variants and runtime preview pending |
+| 6 — Native previews | IN_PROGRESS | Additive `preview/ui` route and `mano_preview_ui`: isolated uGUI prefab **and additive scene** captures at 320x180/1280x720 decoded (magenta swatch, legacy Text, TMP LiberationSans SDF pixels), scene-already-open rejection, approximate labels, source hashes unchanged; UI Toolkit, state variants and runtime preview pending |
 | 7+ | pending | advanced/execution/workbench/release |
 
 - Working branch: `mano/development`
@@ -304,18 +304,20 @@ parity remains a separate, explicitly unverified caveat.
     scene with no preview-only objects; an already-open scene returned
     structured `scene_already_open`; missing prefab returned `asset_not_found`;
     non-default state was rejected.
-  - dedicated smoke: 35 assertions, 2 image blocks per input; overlay
-    conversion labels were asserted for both prefab and scene captures.
-- TMP probe (not a TMP preview claim): TMP assemblies/types are present, but
-  `TMP_FontAsset.CreateFontAsset(LegacyRuntime.ttf)` returned null and TMP
-  Essential Resources are not imported in the fixture. TMP rendering remains
-  unverified.
+  - TMP label (LiberationSans SDF) rendered 189 sampled white pixels in both
+    prefab and scene captures; the smoke imports official TMP Essential
+    Resources through native `AssetDatabase.ImportPackage` when missing.
+  - dedicated smoke: 40 assertions, 2 image blocks per input; overlay
+    conversion labels and TMP pixels were asserted for prefab and scene.
+- TMP is an optional dependency: initial probes without TMP resources failed
+  inside `TMP_Settings`; with TMP Essential Resources imported, TMP rendering is
+  verified. Custom TMP fonts/fallback/sprite/rich-text states remain unverified.
 - Evidence (server repository):
   `docs/evidence/phase-6/ui-prefab-preview-smoke.json`,
-  `docs/evidence/phase-6/tmp-fixture-probe.json` and
+  `docs/evidence/phase-6/tmp-fixture-verification.json` and
   `scripts/headless-ui-preview-smoke.mjs`. The server capability matrix records
-  `mano_preview_ui` as `implemented_unverified` because state variants,
-  TMP-specific fixture coverage and UI Toolkit remain pending.
+  `mano_preview_ui` as `implemented_unverified` because state variants, UI
+  Toolkit and runtime preview remain pending.
 
 ### Graphics-device capture guard and batch-cpu verification (Phase 6)
 
