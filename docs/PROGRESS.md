@@ -196,6 +196,10 @@ verification is still required.
 - Route generator check after all changes: **340 routes**, up to date.
 - Evidence: `Documentation~/validation/phase-5-upm-identity.json`.
 
+### Phase 5 checkpoint (partial)
+- Plugin: `54633fd026a3929ff9407d3fb099199699192c9c` — `feat(upm): migrate package identity to com.manostudio.unity-mcp`.
+- Server: `665a96459eec5b4c0b89bdffd8fbc78a56611efe` (Phase-5 authoring smoke commit `da70ee0e5e10019f8b2c9f64f701fff66d8c7602` plus compiler-error recovery evidence).
+
 ### Still pending for Phase-5 gate
 - Verify every scene/gameobject/component/prefab/asset/script/asmdef/
   ScriptableObject/hierarchy/search/taglayer/settings/selection/undo/history
