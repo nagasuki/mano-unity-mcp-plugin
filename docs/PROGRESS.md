@@ -13,7 +13,7 @@ Companion server baseline: v2.36.0,
 | 3 — Batch bridge | IN_PROGRESS | Managed worker opt-in + manifest/nonce auth + registry + guards implemented; 10 cold `batch-gpu` launches and a `batch-cpu` worker pass (server Phase 6); GUI regression pending |
 | 4 — Supervisor hooks | PASS | Authenticated safe-exit route added; 341 routes (338 upstream + 3 additive); compile + supervisor lifecycle smoke pass |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; capability matrix 115 batch-gpu verified + 1 blocked (GUI-only SceneView focus); animation/UI/prefab/edge routes and headless EditMode/PlayMode test runs pass via CLI and MCP `_meta.project` |
-| 6 — Native previews | IN_PROGRESS | Additive `preview/ui` route and `mano_preview_ui`: isolated uGUI prefab captures at 320x180/1280x720 decoded (magenta swatch, legacy Text pixels), source hashes unchanged; TMP/UI Toolkit, scene UI input, state variants and runtime preview pending |
+| 6 — Native previews | IN_PROGRESS | Additive `preview/ui` route and `mano_preview_ui`: isolated uGUI prefab **and additive scene** captures at 320x180/1280x720 decoded (magenta swatch, legacy Text pixels), scene-already-open rejection, source hashes unchanged; TMP/UI Toolkit, state variants and runtime preview pending |
 | 7+ | pending | advanced/execution/workbench/release |
 
 - Working branch: `mano/development`
@@ -277,29 +277,35 @@ parity remains a separate, explicitly unverified caveat.
 - Added `Editor/MCPPreviewCommands.cs` (+ `.meta`) and the additive bridge route
   `preview/ui`; `MCPBridgeServer.Routes.g.cs` regenerated to **341 routes**
   (338 upstream + `mano/worker-info` + `mano/worker-exit` + `preview/ui`).
-- Input slice: uGUI prefab asset path + explicit width/height. The route creates
-  a temporary additive scene, makes it active only for the capture, instantiates
-  a prefab copy there, converts active ScreenSpaceOverlay canvases on that copy
-  to ScreenSpaceCamera with a private camera, forces canvas/layout updates
-  (optional TMP `ForceMeshUpdate` by reflection), renders to a RenderTexture and
-  encodes PNG. Cleanup destroys preview objects/textures, restores
-  `RenderTexture.active` and the previous active scene, and closes the temporary
-  scene without saving. No source prefab/scene file is saved.
+- Input slice: uGUI prefab asset path **or** scene asset path + explicit
+  width/height (the MCP layer enforces exactly one). Prefab input creates a
+  temporary additive scene, makes it active only for the capture and instantiates
+  a prefab copy there. Scene input refuses an already-open source scene, opens
+  the scene additively as its own isolated copy and makes it temporarily active.
+  Active ScreenSpaceOverlay canvases on the copy are converted to
+  ScreenSpaceCamera with a private camera, canvas/layout updates are forced
+  (optional TMP `ForceMeshUpdate` by reflection), and the capture renders to a
+  RenderTexture then encodes PNG. Cleanup destroys preview objects/textures,
+  restores `RenderTexture.active` and the previous active scene, and closes the
+  temporary scene without saving. No source prefab/scene file is saved.
 - Verified through the server MCP smoke on Unity 6000.6.0f1 batch-gpu:
-  - `sizes:["320x180","1280x720"]` returned 2 PNG blocks with matching IHDR
-    dimensions and per-size `ui-prefab-capture` metadata;
+  - prefab and scene inputs each returned 2 PNG blocks for 320x180/1280x720 with
+    matching IHDR dimensions and per-size `ui-prefab-capture` / `ui-scene-capture`
+    metadata;
   - decoded 1280x720 pixels: black corner, magenta swatch interior [255,0,255],
-    220 sampled white legacy Text pixels in the label region;
-  - decoded 320x180 corner was magenta because the centered swatch covers the
-    smaller viewport;
-  - prefab and scene SHA-256 unchanged after capture, current scene still had
-    `PreviewCanvas` and no preview-only objects; missing prefab returned
-    `asset_not_found`; scene input and non-default state were rejected.
+    220 sampled white legacy Text pixels in the label region; at 320x180 the
+    swatch covers the viewport (corner magenta);
+  - prefab and scene SHA-256 unchanged after capture; the current scene kept
+    `PreviewCanvas` for prefab input; scene input restored the previous active
+    scene with no preview-only objects; an already-open scene returned
+    structured `scene_already_open`; missing prefab returned `asset_not_found`;
+    non-default state was rejected.
+  - dedicated smoke: 33 assertions, 2 image blocks per input.
 - Evidence (server repository):
   `docs/evidence/phase-6/ui-prefab-preview-smoke.json` and
   `scripts/headless-ui-preview-smoke.mjs`. The server capability matrix records
-  `mano_preview_ui` as `implemented_unverified` because scene UI input, state
-  variants, TMP fixture coverage and UI Toolkit remain pending.
+  `mano_preview_ui` as `implemented_unverified` because state variants,
+  TMP-specific fixture coverage and UI Toolkit remain pending.
 
 ### Graphics-device capture guard and batch-cpu verification (Phase 6)
 

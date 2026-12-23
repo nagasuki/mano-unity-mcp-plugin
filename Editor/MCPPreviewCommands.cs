@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -11,9 +12,9 @@ using UnityEngine.UI;
 namespace UnityMCP.Editor
 {
     /// <summary>
-    /// Native Mano-only preview routes. These instantiate an isolated copy in a
-    /// temporary additive scene and capture through a real Unity camera/RenderTexture
-    /// so source prefabs and the current scene are not modified.
+    /// Native Mano-only preview routes. These capture an isolated prefab copy or
+    /// an additively loaded scene through a real Unity camera/RenderTexture so
+    /// source assets and the currently open scenes are not saved or rewritten.
     /// </summary>
     public static class MCPPreviewCommands
     {
@@ -32,13 +33,16 @@ namespace UnityMCP.Editor
             }
 
             string prefabPath = args.TryGetValue("prefab", out var prefabValue) ? prefabValue?.ToString() ?? "" : "";
-            if (string.IsNullOrEmpty(prefabPath))
+            string scenePath = args.TryGetValue("scene", out var sceneValue) ? sceneValue?.ToString() ?? "" : "";
+            bool usePrefab = !string.IsNullOrEmpty(prefabPath);
+            bool useScene = !string.IsNullOrEmpty(scenePath);
+            if (usePrefab == useScene)
             {
                 return new
                 {
                     success = false,
-                    error = "UI preview currently requires the 'prefab' input (a uGUI prefab asset path); scene preview is not implemented yet.",
-                    code = "not_implemented"
+                    error = "UI preview requires exactly one of 'prefab' (uGUI prefab asset path) or 'scene' (scene asset path).",
+                    code = "invalid_input"
                 };
             }
 
@@ -56,15 +60,41 @@ namespace UnityMCP.Editor
                 };
             }
 
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
-            if (prefab == null)
+            GameObject prefab = null;
+            if (usePrefab)
             {
-                return new
+                prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+                if (prefab == null)
                 {
-                    success = false,
-                    error = $"No prefab asset found at '{prefabPath}'.",
-                    code = "asset_not_found"
-                };
+                    return new
+                    {
+                        success = false,
+                        error = $"No prefab asset found at '{prefabPath}'.",
+                        code = "asset_not_found"
+                    };
+                }
+            }
+            else
+            {
+                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(scenePath) == null)
+                {
+                    return new
+                    {
+                        success = false,
+                        error = $"No scene asset found at '{scenePath}'.",
+                        code = "asset_not_found"
+                    };
+                }
+                if (IsSceneCurrentlyLoaded(scenePath))
+                {
+                    return new
+                    {
+                        success = false,
+                        error = $"Scene '{scenePath}' is already open. UI scene preview opens an isolated additive copy, so close the open scene first or preview a uGUI prefab instead.",
+                        code = "scene_already_open",
+                        safeAlternative = "Close the open scene (or switch to another scene) before previewing it by path, or preview a prefab with mano_preview_ui."
+                    };
+                }
             }
 
             Scene previewScene = default;
@@ -77,44 +107,84 @@ namespace UnityMCP.Editor
             RenderTexture previousActive = RenderTexture.active;
             try
             {
-                // Use a normal additive scene made temporarily active instead of
-                // an Editor preview scene: Camera.Render must see the Canvas and
-                // uGUI's CanvasUpdateRegistry for the objects being captured.
-                previewScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
-                if (previewScene.IsValid() && previewScene.isLoaded)
-                {
-                    SceneManager.SetActiveScene(previewScene);
-                }
-                instance = PrefabUtility.InstantiatePrefab(prefab, previewScene) as GameObject;
-                if (instance == null)
-                {
-                    return new
-                    {
-                        success = false,
-                        error = $"Unable to instantiate UI prefab '{prefabPath}'.",
-                        code = "prefab_instantiate_failed"
-                    };
-                }
-                instance.SetActive(true);
+                Canvas[] canvases;
+                GameObject[] tmpRoots;
+                string sourceKind;
+                string sourcePath;
 
-                var canvases = instance.GetComponentsInChildren<Canvas>(true);
-                if (canvases.Length == 0)
+                if (usePrefab)
                 {
-                    // A UI prefab can be a panel/control without a root Canvas.
-                    // Wrap it in a preview-only Canvas in the isolated scene.
-                    if (instance.GetComponentInChildren<Graphic>(true) == null)
+                    // Use a normal additive scene made temporarily active instead
+                    // of an Editor preview scene: Camera.Render must see the Canvas
+                    // and uGUI's CanvasUpdateRegistry for the objects being captured.
+                    previewScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+                    if (previewScene.IsValid() && previewScene.isLoaded)
+                    {
+                        SceneManager.SetActiveScene(previewScene);
+                    }
+                    instance = PrefabUtility.InstantiatePrefab(prefab, previewScene) as GameObject;
+                    if (instance == null)
                     {
                         return new
                         {
                             success = false,
-                            error = $"Prefab '{prefabPath}' contains no uGUI Canvas/Graphic to preview.",
+                            error = $"Unable to instantiate UI prefab '{prefabPath}'.",
+                            code = "prefab_instantiate_failed"
+                        };
+                    }
+                    instance.SetActive(true);
+                    canvases = instance.GetComponentsInChildren<Canvas>(true);
+                    if (canvases.Length == 0)
+                    {
+                        // A UI prefab can be a panel/control without a root Canvas.
+                        // Wrap it in a preview-only Canvas in the isolated scene.
+                        if (instance.GetComponentInChildren<Graphic>(true) == null)
+                        {
+                            return new
+                            {
+                                success = false,
+                                error = $"Prefab '{prefabPath}' contains no uGUI Canvas/Graphic to preview.",
+                                code = "no_ui_content"
+                            };
+                        }
+                        wrapperCanvasObject = new GameObject("__ManoPreviewCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+                        SceneManager.MoveGameObjectToScene(wrapperCanvasObject, previewScene);
+                        instance.transform.SetParent(wrapperCanvasObject.transform, false);
+                        canvases = new[] { wrapperCanvasObject.GetComponent<Canvas>() };
+                    }
+                    tmpRoots = new[] { instance };
+                    sourceKind = "prefab";
+                    sourcePath = prefabPath;
+                }
+                else
+                {
+                    previewScene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Additive);
+                    if (!previewScene.IsValid() || !previewScene.isLoaded)
+                    {
+                        return new
+                        {
+                            success = false,
+                            error = $"Unable to open scene '{scenePath}' in an isolated additive scene.",
+                            code = "scene_open_failed"
+                        };
+                    }
+                    SceneManager.SetActiveScene(previewScene);
+                    var roots = previewScene.GetRootGameObjects();
+                    canvases = roots
+                        .SelectMany(root => root.GetComponentsInChildren<Canvas>(true))
+                        .ToArray();
+                    if (canvases.Length == 0)
+                    {
+                        return new
+                        {
+                            success = false,
+                            error = $"Scene '{scenePath}' contains no uGUI Canvas to preview.",
                             code = "no_ui_content"
                         };
                     }
-                    wrapperCanvasObject = new GameObject("__ManoPreviewCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
-                    SceneManager.MoveGameObjectToScene(wrapperCanvasObject, previewScene);
-                    instance.transform.SetParent(wrapperCanvasObject.transform, false);
-                    canvases = new[] { wrapperCanvasObject.GetComponent<Canvas>() };
+                    tmpRoots = roots;
+                    sourceKind = "scene";
+                    sourcePath = scenePath;
                 }
 
                 previewCameraObject = new GameObject("__ManoPreviewCamera", typeof(Camera));
@@ -137,7 +207,7 @@ namespace UnityMCP.Editor
                     if (canvas == null || !canvas.gameObject.activeInHierarchy) continue;
                     activeCanvasCount++;
                     // ScreenSpaceOverlay cannot be captured through a camera, so
-                    // convert only this isolated copy to ScreenSpaceCamera.
+                    // convert only this temporary scene copy to ScreenSpaceCamera.
                     if (canvas.renderMode == RenderMode.ScreenSpaceOverlay)
                     {
                         canvas.renderMode = RenderMode.ScreenSpaceCamera;
@@ -162,7 +232,7 @@ namespace UnityMCP.Editor
                 previewCamera.targetTexture = renderTexture;
 
                 Canvas.ForceUpdateCanvases();
-                ForceTmpMeshRebuild(instance);
+                ForceTmpMeshRebuild(tmpRoots);
                 foreach (var canvas in canvases)
                 {
                     if (canvas == null || !canvas.isActiveAndEnabled) continue;
@@ -187,17 +257,19 @@ namespace UnityMCP.Editor
                     };
                 }
 
-                return new Dictionary<string, object>
+                var result = new Dictionary<string, object>
                 {
                     { "success", true },
                     { "base64", Convert.ToBase64String(png) },
                     { "width", width },
                     { "height", height },
-                    { "prefab", prefabPath },
+                    { "sourceKind", sourceKind },
+                    { sourceKind, sourcePath },
                     { "canvasCount", activeCanvasCount },
                     { "convertedOverlayCanvases", convertedOverlayCanvases },
                     { "source", "native uGUI isolated additive scene / ScreenSpaceCamera RenderTexture" }
                 };
+                return result;
             }
             catch (Exception error)
             {
@@ -216,7 +288,7 @@ namespace UnityMCP.Editor
                     var camera = previewCameraObject.GetComponent<Camera>();
                     if (camera != null) camera.targetTexture = null;
                 }
-                // Destroy every preview-scene object explicitly so preview
+                // Destroy every temporary object explicitly so preview
                 // materials/fonts/textures can be released before closing.
                 if (texture != null) UnityEngine.Object.DestroyImmediate(texture);
                 if (renderTexture != null)
@@ -238,6 +310,20 @@ namespace UnityMCP.Editor
             }
         }
 
+        private static bool IsSceneCurrentlyLoaded(string scenePath)
+        {
+            string normalized = scenePath.Replace('\\', '/');
+            for (int index = 0; index < SceneManager.sceneCount; index++)
+            {
+                var scene = SceneManager.GetSceneAt(index);
+                if (scene.IsValid() && string.Equals(scene.path.Replace('\\', '/'), normalized, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         private static bool TryReadDimension(Dictionary<string, object> args, string key, out int value)
         {
             value = 0;
@@ -253,32 +339,34 @@ namespace UnityMCP.Editor
             }
         }
 
-        private static void ForceTmpMeshRebuild(GameObject instance)
+        private static void ForceTmpMeshRebuild(GameObject[] roots)
         {
-            var behaviours = instance.GetComponentsInChildren<MonoBehaviour>(true);
-            foreach (var behaviour in behaviours)
+            foreach (var root in roots)
             {
-                if (behaviour == null) continue;
-                var type = behaviour.GetType();
-                if (type.FullName == null || !type.FullName.StartsWith("TMPro.", StringComparison.Ordinal)) continue;
-                try
+                if (root == null) continue;
+                foreach (var behaviour in root.GetComponentsInChildren<MonoBehaviour>(true))
                 {
-                    var method = type.GetMethod("ForceMeshUpdate", BindingFlags.Instance | BindingFlags.Public, null, Type.EmptyTypes, null);
-                    if (method != null)
+                    if (behaviour == null) continue;
+                    var type = behaviour.GetType();
+                    if (type.FullName == null || !type.FullName.StartsWith("TMPro.", StringComparison.Ordinal)) continue;
+                    try
                     {
-                        method.Invoke(behaviour, null);
-                        continue;
+                        var method = type.GetMethod("ForceMeshUpdate", BindingFlags.Instance | BindingFlags.Public, null, Type.EmptyTypes, null);
+                        if (method != null)
+                        {
+                            method.Invoke(behaviour, null);
+                            continue;
+                        }
+                        method = type.GetMethod("ForceMeshUpdate", BindingFlags.Instance | BindingFlags.Public, null, new[] { typeof(bool) }, null);
+                        if (method != null) method.Invoke(behaviour, new object[] { true });
                     }
-                    method = type.GetMethod("ForceMeshUpdate", BindingFlags.Instance | BindingFlags.Public, null, new[] { typeof(bool) }, null);
-                    if (method != null) method.Invoke(behaviour, new object[] { true });
-                }
-                catch
-                {
-                    // TMP is optional; do not fail UI preview because a text
-                    // component could not be rebuilt before rendering.
+                    catch
+                    {
+                        // TMP is optional; do not fail UI preview because a text
+                        // component could not be rebuilt before rendering.
+                    }
                 }
             }
         }
     }
 }
-
