@@ -15,7 +15,7 @@ namespace UnityMCP.Editor
             "asmdef/info", "asmdef/list", "asset/list", "audio/info",
             "compilation/errors", "component/get-properties", "component/get-referenceable",
             "console/log", "constraint/info", "debugger/events", "editor/state", "editorprefs/get",
-            "gameobject/info", "input/info", "lighting/info", "lod/info", "mppm/list-players",
+            "gameobject/info", "input/info", "lighting/info", "lod/info", "mano/worker-info", "mppm/list-players",
             "navigation/info", "packages/info", "packages/list", "particle/info", "ping", "playerprefs/get",
             "prefab-asset/get-properties", "prefab/info", "probuilder/info",
             "profiler/analyze", "profiler/frame-data", "profiler/memory", "profiler/memory-breakdown",

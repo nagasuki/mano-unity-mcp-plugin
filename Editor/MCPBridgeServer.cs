@@ -104,23 +104,38 @@ namespace UnityMCP.Editor
 
         static MCPBridgeServer()
         {
+            // Opt-in managed batch workers must be verified before any batch guard is
+            // considered. Ordinary batch/CI jobs and AssetImportWorker processes stay
+            // excluded; only a launch-manifest-verified worker proceeds.
+            bool managedWorker = MCPManagedWorker.TryActivateForBatchLaunch();
+
             // Skip batch-mode Unity subprocesses (AssetImportWorker, CLI builds, etc.).
             // These are short-lived, don't need MCP access, and would otherwise claim
             // ports in the 7890-7899 range and exhaust availability for real editors.
-            if (Application.isBatchMode) return;
+            if (Application.isBatchMode && !managedWorker) return;
 
             // Initialize types that HTTP workers use here, on the main thread, before the listener starts.
             // Their initializers read SessionState/EditorPrefs; run first on a worker, they fail for the whole domain.
             foreach (var type in new[] { typeof(MCPSettingsManager), typeof(MCPHttpDiagnostics), typeof(MCPActionHistory) })
                 System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(type.TypeHandle);
 
-            // Restart if: auto-start is allowed (respects the Virtual Player setting)
-            // OR the server was running before a domain reload.
-            bool wasRunning = SessionState.GetBool(WasRunningKey, false);
-            if (AutoStartAllowed || wasRunning)
+            if (managedWorker)
             {
+                // A verified managed worker always starts regardless of interactive
+                // auto-start settings. No GUI/news/welcome startup is triggered here.
                 Start();
                 SessionState.SetBool(WasRunningKey, false);
+            }
+            else
+            {
+                // Restart if: auto-start is allowed (respects the Virtual Player setting)
+                // OR the server was running before a domain reload.
+                bool wasRunning = SessionState.GetBool(WasRunningKey, false);
+                if (AutoStartAllowed || wasRunning)
+                {
+                    Start();
+                    SessionState.SetBool(WasRunningKey, false);
+                }
             }
             EditorApplication.update += OnEditorUpdate;
             EditorApplication.quitting += OnQuitting;
@@ -174,8 +189,11 @@ namespace UnityMCP.Editor
         {
             if (_isRunning) return;
 
-            // Batch-mode subprocesses (AssetImportWorker, etc.) must never start the server.
-            if (Application.isBatchMode) return;
+            bool managedWorker = MCPManagedWorker.IsManagedWorker;
+
+            // Batch-mode subprocesses (AssetImportWorker, etc.) must never start the
+            // server unless this exact process was verified as a managed worker.
+            if (Application.isBatchMode && !managedWorker) return;
 
             // Ensure console log capture is active before anything else
             MCPConsoleCommands.EnsureListening();
@@ -183,9 +201,21 @@ namespace UnityMCP.Editor
             // Clean up stale entries before selecting a port
             MCPInstanceRegistry.CleanupStaleEntries();
 
-            // Resolve port: use manual override if set, otherwise auto-select
+            // Resolve port: managed workers use their manifest preference (falling back
+            // to auto-port); interactive editors keep the existing manual/auto behavior.
             int port;
-            if (MCPSettingsManager.UseManualPort)
+            if (managedWorker)
+            {
+                int preferred = MCPManagedWorker.PreferredPort;
+                port = preferred > 0 ? preferred : MCPInstanceRegistry.FindAvailablePort();
+                if (port < 0)
+                {
+                    Debug.LogError(
+                        $"[AB-UMCP] No available port in range {MCPInstanceRegistry.PortRangeStart}-{MCPInstanceRegistry.PortRangeEnd} for managed worker.");
+                    return;
+                }
+            }
+            else if (MCPSettingsManager.UseManualPort)
             {
                 port = MCPSettingsManager.Port;
             }
@@ -211,8 +241,10 @@ namespace UnityMCP.Editor
                 _isRunning = true;
                 _activePort = port;
 
-                // Update the settings so the UI reflects the actual port
-                MCPSettingsManager.Port = port;
+                // Update the settings so the UI reflects the actual port. Managed
+                // workers avoid mutating interactive EditorPrefs.
+                if (!managedWorker)
+                    MCPSettingsManager.Port = port;
 
                 _listenerThread = new Thread(ListenLoop)
                 {
@@ -222,7 +254,10 @@ namespace UnityMCP.Editor
                 _listenerThread.Start();
 
                 // Register in the shared instance registry
-                MCPInstanceRegistry.Register(port);
+                if (managedWorker)
+                    MCPInstanceRegistry.Register(port, MCPManagedWorker.GetRegistryMetadata());
+                else
+                    MCPInstanceRegistry.Register(port);
 
                 // Successful bind — clear any pending manual-port retry state.
                 _manualPortRetryCount = 0;
@@ -232,7 +267,7 @@ namespace UnityMCP.Editor
             }
             catch (Exception ex)
             {
-                if (MCPSettingsManager.UseManualPort)
+                if (!managedWorker && MCPSettingsManager.UseManualPort)
                 {
                     // Manual port: do NOT fall back to another port — the user
                     // explicitly chose this one. The port is usually only briefly
@@ -424,6 +459,7 @@ namespace UnityMCP.Editor
                 || apiPath == "queue/info"
                 || apiPath == "context"
                 || apiPath.StartsWith("context/")
+                || apiPath == "mano/worker-info"
                 || apiPath == "_meta/routes";
         }
 
@@ -461,6 +497,15 @@ namespace UnityMCP.Editor
                 {
                     response.KeepAlive = false;
                     SendJson(response, 403, new { error = "Forbidden: only local, non-browser clients may call the MCP bridge" });
+                    return;
+                }
+
+                // Every managed-worker endpoint (ping, queue, context, routes) requires
+                // the launch nonce. Interactive/GUI bridges preserve legacy compatibility.
+                if (!MCPManagedWorker.IsAuthorized(request))
+                {
+                    response.KeepAlive = false;
+                    SendJson(response, 401, new { error = "Unauthorized: managed worker requests require the launch token" });
                     return;
                 }
 
@@ -800,6 +845,10 @@ namespace UnityMCP.Editor
                         queueSessionId = MCPRequestQueue.SessionId,
                         pluginVersion = PluginVersion
                     };
+
+                // Mano-only capability route (authenticated in managed-worker mode).
+                case "mano/worker-info":
+                    return MCPManagedWorker.GetWorkerInfo();
 
                 // ─── Editor State ───
                 case "editor/state":

@@ -84,6 +84,9 @@ namespace UnityMCP.Editor
 
         static MCPNewsService()
         {
+            // News UI/network polling is interactive-only. Batch jobs and managed
+            // workers must not start hidden GUI/network activity.
+            if (Application.isBatchMode) return;
             LoadCache();
             EditorApplication.update += Tick;
         }

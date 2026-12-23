@@ -9,7 +9,7 @@ namespace UnityMCP.Editor
 {
     public static partial class MCPBridgeServer
     {
-        /// <summary>Every route the bridge can dispatch (338 routes).</summary>
+        /// <summary>Every route the bridge can dispatch (339 routes).</summary>
         internal static readonly string[] GeneratedRoutes = new string[]
         {
             "_meta/routes",
@@ -131,6 +131,7 @@ namespace UnityMCP.Editor
             "lighting/set-environment",
             "lod/create",
             "lod/info",
+            "mano/worker-info",
             "mppm/activate-player",
             "mppm/deactivate-player",
             "mppm/list-players",

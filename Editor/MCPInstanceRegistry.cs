@@ -211,7 +211,7 @@ namespace UnityMCP.Editor
         /// Register this Unity instance in the shared registry.
         /// Call this after the HTTP server has successfully started.
         /// </summary>
-        public static void Register(int port)
+        public static void Register(int port, IDictionary<string, object> additionalFields = null)
         {
             _registeredPort = port;
             SaveLastUsedPort(port); // Port affinity: remember for next restart
@@ -255,6 +255,17 @@ namespace UnityMCP.Editor
                     { "registeredAt", nowUtc },
                     { "lastSeen", nowUtc }
                 };
+
+                // Managed workers advertise role/generation metadata for verified
+                // project routing. Interactive editors keep the original entry shape.
+                if (additionalFields != null)
+                {
+                    foreach (var pair in additionalFields)
+                    {
+                        if (pair.Key == null) continue;
+                        entry[pair.Key] = pair.Value;
+                    }
+                }
 
                 instances.Add(entry);
                 WriteRegistry(instances);

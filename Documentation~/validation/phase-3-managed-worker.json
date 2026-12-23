@@ -1,0 +1,716 @@
+{
+  "schemaVersion": 1,
+  "phase": 3,
+  "editor": "6000.6.0f1",
+  "mode": "batch-gpu",
+  "coldLaunchCount": 10,
+  "allWorkersPassed": true,
+  "workers": [
+    {
+      "generation": 1,
+      "pid": 55180,
+      "port": 7891,
+      "unauthorizedPingStatus": 401,
+      "authorizedPingStatus": 200,
+      "crossOriginStatus": 403,
+      "unauthenticatedQueueSubmitStatus": 401,
+      "workerInfo": {
+        "role": "managed-worker",
+        "generation": 1,
+        "mode": "batch-gpu",
+        "workerId": "04ccd0afc240ce2e",
+        "projectPath": "<workspace>\\\\.work\\phase3-managed-worker-fixture",
+        "processId": 55180,
+        "unityVersion": "6000.6.0f1",
+        "protocolVersion": 3
+      },
+      "editorState": {
+        "isPlaying": false,
+        "isCompiling": false,
+        "unityVersion": "6000.6.0f1",
+        "projectPath": "<workspace>/.work/phase3-managed-worker-fixture"
+      },
+      "sceneCreate": {
+        "success": true,
+        "name": "ManoWorkerCube",
+        "instanceId": "1099511646434",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "parent": "root"
+      },
+      "sceneMove": {
+        "success": true,
+        "name": "ManoWorkerCube",
+        "position": {
+          "x": 3,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "sceneSave": {
+        "success": true,
+        "scene": "ManoWorkerScene",
+        "path": "Assets/ManoWorkerScene.unity"
+      },
+      "sceneOpen": {
+        "success": true,
+        "name": "ManoWorkerScene",
+        "path": "Assets/ManoWorkerScene.unity"
+      },
+      "hierarchyContainsCube": true,
+      "sceneFileExists": true,
+      "registryManaged": true,
+      "registryGeneration": 1
+    },
+    {
+      "generation": 2,
+      "pid": 27020,
+      "port": 7891,
+      "unauthorizedPingStatus": 401,
+      "authorizedPingStatus": 200,
+      "crossOriginStatus": 403,
+      "unauthenticatedQueueSubmitStatus": 401,
+      "workerInfo": {
+        "role": "managed-worker",
+        "generation": 2,
+        "mode": "batch-gpu",
+        "workerId": "9ab3b1861d9df835",
+        "projectPath": "<workspace>\\\\.work\\phase3-managed-worker-fixture",
+        "processId": 27020,
+        "unityVersion": "6000.6.0f1",
+        "protocolVersion": 3
+      },
+      "editorState": {
+        "isPlaying": false,
+        "isCompiling": false,
+        "unityVersion": "6000.6.0f1",
+        "projectPath": "<workspace>/.work/phase3-managed-worker-fixture"
+      },
+      "sceneCreate": {
+        "success": true,
+        "name": "ManoWorkerCube",
+        "instanceId": "1099511646434",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "parent": "root"
+      },
+      "sceneMove": {
+        "success": true,
+        "name": "ManoWorkerCube",
+        "position": {
+          "x": 3,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "sceneSave": {
+        "success": true,
+        "scene": "ManoWorkerScene",
+        "path": "Assets/ManoWorkerScene.unity"
+      },
+      "sceneOpen": {
+        "success": true,
+        "name": "ManoWorkerScene",
+        "path": "Assets/ManoWorkerScene.unity"
+      },
+      "hierarchyContainsCube": true,
+      "sceneFileExists": true,
+      "registryManaged": true,
+      "registryGeneration": 2
+    },
+    {
+      "generation": 3,
+      "pid": 28368,
+      "port": 7891,
+      "unauthorizedPingStatus": 401,
+      "authorizedPingStatus": 200,
+      "crossOriginStatus": 403,
+      "unauthenticatedQueueSubmitStatus": 401,
+      "workerInfo": {
+        "role": "managed-worker",
+        "generation": 3,
+        "mode": "batch-gpu",
+        "workerId": "64122e90a819b7de",
+        "projectPath": "<workspace>\\\\.work\\phase3-managed-worker-fixture",
+        "processId": 28368,
+        "unityVersion": "6000.6.0f1",
+        "protocolVersion": 3
+      },
+      "editorState": {
+        "isPlaying": false,
+        "isCompiling": false,
+        "unityVersion": "6000.6.0f1",
+        "projectPath": "<workspace>/.work/phase3-managed-worker-fixture"
+      },
+      "sceneCreate": {
+        "success": true,
+        "name": "ManoWorkerCube",
+        "instanceId": "1099511646434",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "parent": "root"
+      },
+      "sceneMove": {
+        "success": true,
+        "name": "ManoWorkerCube",
+        "position": {
+          "x": 3,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "sceneSave": {
+        "success": true,
+        "scene": "ManoWorkerScene",
+        "path": "Assets/ManoWorkerScene.unity"
+      },
+      "sceneOpen": {
+        "success": true,
+        "name": "ManoWorkerScene",
+        "path": "Assets/ManoWorkerScene.unity"
+      },
+      "hierarchyContainsCube": true,
+      "sceneFileExists": true,
+      "registryManaged": true,
+      "registryGeneration": 3
+    },
+    {
+      "generation": 4,
+      "pid": 23648,
+      "port": 7891,
+      "unauthorizedPingStatus": 401,
+      "authorizedPingStatus": 200,
+      "crossOriginStatus": 403,
+      "unauthenticatedQueueSubmitStatus": 401,
+      "workerInfo": {
+        "role": "managed-worker",
+        "generation": 4,
+        "mode": "batch-gpu",
+        "workerId": "103c4c0645de1788",
+        "projectPath": "<workspace>\\\\.work\\phase3-managed-worker-fixture",
+        "processId": 23648,
+        "unityVersion": "6000.6.0f1",
+        "protocolVersion": 3
+      },
+      "editorState": {
+        "isPlaying": false,
+        "isCompiling": false,
+        "unityVersion": "6000.6.0f1",
+        "projectPath": "<workspace>/.work/phase3-managed-worker-fixture"
+      },
+      "sceneCreate": {
+        "success": true,
+        "name": "ManoWorkerCube",
+        "instanceId": "1099511646434",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "parent": "root"
+      },
+      "sceneMove": {
+        "success": true,
+        "name": "ManoWorkerCube",
+        "position": {
+          "x": 3,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "sceneSave": {
+        "success": true,
+        "scene": "ManoWorkerScene",
+        "path": "Assets/ManoWorkerScene.unity"
+      },
+      "sceneOpen": {
+        "success": true,
+        "name": "ManoWorkerScene",
+        "path": "Assets/ManoWorkerScene.unity"
+      },
+      "hierarchyContainsCube": true,
+      "sceneFileExists": true,
+      "registryManaged": true,
+      "registryGeneration": 4
+    },
+    {
+      "generation": 5,
+      "pid": 52880,
+      "port": 7891,
+      "unauthorizedPingStatus": 401,
+      "authorizedPingStatus": 200,
+      "crossOriginStatus": 403,
+      "unauthenticatedQueueSubmitStatus": 401,
+      "workerInfo": {
+        "role": "managed-worker",
+        "generation": 5,
+        "mode": "batch-gpu",
+        "workerId": "0a28a1240161b3ac",
+        "projectPath": "<workspace>\\\\.work\\phase3-managed-worker-fixture",
+        "processId": 52880,
+        "unityVersion": "6000.6.0f1",
+        "protocolVersion": 3
+      },
+      "editorState": {
+        "isPlaying": false,
+        "isCompiling": false,
+        "unityVersion": "6000.6.0f1",
+        "projectPath": "<workspace>/.work/phase3-managed-worker-fixture"
+      },
+      "sceneCreate": {
+        "success": true,
+        "name": "ManoWorkerCube",
+        "instanceId": "1099511646434",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "parent": "root"
+      },
+      "sceneMove": {
+        "success": true,
+        "name": "ManoWorkerCube",
+        "position": {
+          "x": 3,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "sceneSave": {
+        "success": true,
+        "scene": "ManoWorkerScene",
+        "path": "Assets/ManoWorkerScene.unity"
+      },
+      "sceneOpen": {
+        "success": true,
+        "name": "ManoWorkerScene",
+        "path": "Assets/ManoWorkerScene.unity"
+      },
+      "hierarchyContainsCube": true,
+      "sceneFileExists": true,
+      "registryManaged": true,
+      "registryGeneration": 5
+    },
+    {
+      "generation": 6,
+      "pid": 48872,
+      "port": 7891,
+      "unauthorizedPingStatus": 401,
+      "authorizedPingStatus": 200,
+      "crossOriginStatus": 403,
+      "unauthenticatedQueueSubmitStatus": 401,
+      "workerInfo": {
+        "role": "managed-worker",
+        "generation": 6,
+        "mode": "batch-gpu",
+        "workerId": "1d2eda514504e401",
+        "projectPath": "<workspace>\\\\.work\\phase3-managed-worker-fixture",
+        "processId": 48872,
+        "unityVersion": "6000.6.0f1",
+        "protocolVersion": 3
+      },
+      "editorState": {
+        "isPlaying": false,
+        "isCompiling": false,
+        "unityVersion": "6000.6.0f1",
+        "projectPath": "<workspace>/.work/phase3-managed-worker-fixture"
+      },
+      "sceneCreate": {
+        "success": true,
+        "name": "ManoWorkerCube",
+        "instanceId": "1099511646434",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "parent": "root"
+      },
+      "sceneMove": {
+        "success": true,
+        "name": "ManoWorkerCube",
+        "position": {
+          "x": 3,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "sceneSave": {
+        "success": true,
+        "scene": "ManoWorkerScene",
+        "path": "Assets/ManoWorkerScene.unity"
+      },
+      "sceneOpen": {
+        "success": true,
+        "name": "ManoWorkerScene",
+        "path": "Assets/ManoWorkerScene.unity"
+      },
+      "hierarchyContainsCube": true,
+      "sceneFileExists": true,
+      "registryManaged": true,
+      "registryGeneration": 6
+    },
+    {
+      "generation": 7,
+      "pid": 55816,
+      "port": 7891,
+      "unauthorizedPingStatus": 401,
+      "authorizedPingStatus": 200,
+      "crossOriginStatus": 403,
+      "unauthenticatedQueueSubmitStatus": 401,
+      "workerInfo": {
+        "role": "managed-worker",
+        "generation": 7,
+        "mode": "batch-gpu",
+        "workerId": "38d2a34b6fb5cc37",
+        "projectPath": "<workspace>\\\\.work\\phase3-managed-worker-fixture",
+        "processId": 55816,
+        "unityVersion": "6000.6.0f1",
+        "protocolVersion": 3
+      },
+      "editorState": {
+        "isPlaying": false,
+        "isCompiling": false,
+        "unityVersion": "6000.6.0f1",
+        "projectPath": "<workspace>/.work/phase3-managed-worker-fixture"
+      },
+      "sceneCreate": {
+        "success": true,
+        "name": "ManoWorkerCube",
+        "instanceId": "1099511646434",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "parent": "root"
+      },
+      "sceneMove": {
+        "success": true,
+        "name": "ManoWorkerCube",
+        "position": {
+          "x": 3,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "sceneSave": {
+        "success": true,
+        "scene": "ManoWorkerScene",
+        "path": "Assets/ManoWorkerScene.unity"
+      },
+      "sceneOpen": {
+        "success": true,
+        "name": "ManoWorkerScene",
+        "path": "Assets/ManoWorkerScene.unity"
+      },
+      "hierarchyContainsCube": true,
+      "sceneFileExists": true,
+      "registryManaged": true,
+      "registryGeneration": 7
+    },
+    {
+      "generation": 8,
+      "pid": 55896,
+      "port": 7891,
+      "unauthorizedPingStatus": 401,
+      "authorizedPingStatus": 200,
+      "crossOriginStatus": 403,
+      "unauthenticatedQueueSubmitStatus": 401,
+      "workerInfo": {
+        "role": "managed-worker",
+        "generation": 8,
+        "mode": "batch-gpu",
+        "workerId": "af411c318eeadf07",
+        "projectPath": "<workspace>\\\\.work\\phase3-managed-worker-fixture",
+        "processId": 55896,
+        "unityVersion": "6000.6.0f1",
+        "protocolVersion": 3
+      },
+      "editorState": {
+        "isPlaying": false,
+        "isCompiling": false,
+        "unityVersion": "6000.6.0f1",
+        "projectPath": "<workspace>/.work/phase3-managed-worker-fixture"
+      },
+      "sceneCreate": {
+        "success": true,
+        "name": "ManoWorkerCube",
+        "instanceId": "1099511646434",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "parent": "root"
+      },
+      "sceneMove": {
+        "success": true,
+        "name": "ManoWorkerCube",
+        "position": {
+          "x": 3,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "sceneSave": {
+        "success": true,
+        "scene": "ManoWorkerScene",
+        "path": "Assets/ManoWorkerScene.unity"
+      },
+      "sceneOpen": {
+        "success": true,
+        "name": "ManoWorkerScene",
+        "path": "Assets/ManoWorkerScene.unity"
+      },
+      "hierarchyContainsCube": true,
+      "sceneFileExists": true,
+      "registryManaged": true,
+      "registryGeneration": 8
+    },
+    {
+      "generation": 9,
+      "pid": 47144,
+      "port": 7891,
+      "unauthorizedPingStatus": 401,
+      "authorizedPingStatus": 200,
+      "crossOriginStatus": 403,
+      "unauthenticatedQueueSubmitStatus": 401,
+      "workerInfo": {
+        "role": "managed-worker",
+        "generation": 9,
+        "mode": "batch-gpu",
+        "workerId": "3d9d3da65c98f315",
+        "projectPath": "<workspace>\\\\.work\\phase3-managed-worker-fixture",
+        "processId": 47144,
+        "unityVersion": "6000.6.0f1",
+        "protocolVersion": 3
+      },
+      "editorState": {
+        "isPlaying": false,
+        "isCompiling": false,
+        "unityVersion": "6000.6.0f1",
+        "projectPath": "<workspace>/.work/phase3-managed-worker-fixture"
+      },
+      "sceneCreate": {
+        "success": true,
+        "name": "ManoWorkerCube",
+        "instanceId": "1099511646434",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "parent": "root"
+      },
+      "sceneMove": {
+        "success": true,
+        "name": "ManoWorkerCube",
+        "position": {
+          "x": 3,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "sceneSave": {
+        "success": true,
+        "scene": "ManoWorkerScene",
+        "path": "Assets/ManoWorkerScene.unity"
+      },
+      "sceneOpen": {
+        "success": true,
+        "name": "ManoWorkerScene",
+        "path": "Assets/ManoWorkerScene.unity"
+      },
+      "hierarchyContainsCube": true,
+      "sceneFileExists": true,
+      "registryManaged": true,
+      "registryGeneration": 9
+    },
+    {
+      "generation": 10,
+      "pid": 49856,
+      "port": 7891,
+      "unauthorizedPingStatus": 401,
+      "authorizedPingStatus": 200,
+      "crossOriginStatus": 403,
+      "unauthenticatedQueueSubmitStatus": 401,
+      "workerInfo": {
+        "role": "managed-worker",
+        "generation": 10,
+        "mode": "batch-gpu",
+        "workerId": "7862fa68a35c5978",
+        "projectPath": "<workspace>\\\\.work\\phase3-managed-worker-fixture",
+        "processId": 49856,
+        "unityVersion": "6000.6.0f1",
+        "protocolVersion": 3
+      },
+      "editorState": {
+        "isPlaying": false,
+        "isCompiling": false,
+        "unityVersion": "6000.6.0f1",
+        "projectPath": "<workspace>/.work/phase3-managed-worker-fixture"
+      },
+      "sceneCreate": {
+        "success": true,
+        "name": "ManoWorkerCube",
+        "instanceId": "1099511646434",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "parent": "root"
+      },
+      "sceneMove": {
+        "success": true,
+        "name": "ManoWorkerCube",
+        "position": {
+          "x": 3,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "sceneSave": {
+        "success": true,
+        "scene": "ManoWorkerScene",
+        "path": "Assets/ManoWorkerScene.unity"
+      },
+      "sceneOpen": {
+        "success": true,
+        "name": "ManoWorkerScene",
+        "path": "Assets/ManoWorkerScene.unity"
+      },
+      "hierarchyContainsCube": true,
+      "sceneFileExists": true,
+      "registryManaged": true,
+      "registryGeneration": 10
+    }
+  ],
+  "normalBatchExclusion": {
+    "exitCode": 0,
+    "serverStarted": false,
+    "workerActivated": false,
+    "newRegistryEntry": false,
+    "passed": true
+  },
+  "notes": [
+    "Each launch was a distinct Unity batch-gpu process verified by PID, process start time, canonical project path, installed Unity executable/version, mode, generation and nonce manifest.",
+    "All launches used the same disposable project and reclaimed the same port (no port exhaustion).",
+    "HTTP ping/worker-info/queue require the launch token (401 without it); cross-origin requests are rejected (403).",
+    "Scene create/set-transform/save/reopen persisted and hierarchy contained the created Cube.",
+    "The normal -batchmode -nographics -quit job neither started the bridge nor created a registry entry.",
+    "Test cleanup force-killed only the owned disposable worker processes after assertions; no data-bearing project was used.",
+    "This evidence is not a GUI-mode smoke and does not replace native verification of all Rust server routes."
+  ]
+}
