@@ -437,3 +437,26 @@ parity remains a separate, explicitly unverified caveat.
 - Evidence (server repository):
   `docs/evidence/phase-7/terrain-assets-smoke.json` and
   `scripts/headless-terrain-assets-smoke.mjs`.
+
+### Terrain details, holes/grid fixes
+
+- `terrain/set-holes` now accepts the documented region form. The Rust server
+  maps `xBase`/`yBase` and flattens the 2D `holes` boolean rows; the plugin
+  applies the region in one `TerrainData.SetHoles` call and returns
+  start/width/points/holesCut metadata. The legacy circle form
+  (`x`/`z`/`radius`/`fill`) remains supported. The old path silently ignored the
+  region and cut at the terrain centre, so the server used to refuse it.
+- Script-created `TerrainData` (single terrain and grid tiles) now gets
+  `SetDetailResolution(1024, 16)`; previously `detailResolution` was 0 and
+  paint/scatter reported success while storing no detail cells.
+  `terrain/add-detail-prototype` also initialises a zero resolution
+  defensively.
+- Verified via the server `scripts/headless-terrain-details-holes-grid-smoke.mjs`
+  on Unity 6000.6.0f1 batch-gpu: paint sum 832, seeded scatter 262,167 painted
+  pixels (sum 1,048,668), clear sum 0; region holes read back
+  `True,False,False,True` at resolution 128 with 2 cut holes and the circle
+  fill still works; 2x2 grid created four tiles and neighbor readback matched
+  the assignment.
+- Evidence (server repository):
+  `docs/evidence/phase-7/terrain-details-holes-grid-smoke.json`,
+  `docs/evidence/phase-7/rust-checks-terrain-holes.json`.

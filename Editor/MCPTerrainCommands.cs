@@ -27,6 +27,10 @@ namespace UnityMCP.Editor
             var terrainData = new TerrainData();
             terrainData.heightmapResolution = heightmapRes;
             terrainData.size = new Vector3(width, height, length);
+            // Script-created TerrainData starts with detailResolution 0, which
+            // makes detail paint/scatter succeed without storing any cells.
+            // Match the standard terrain default so detail tools are usable.
+            terrainData.SetDetailResolution(1024, 16);
 
             string dataPath = args.ContainsKey("dataPath") ? args["dataPath"].ToString()
                 : $"Assets/{name}_Data.asset";
@@ -1044,6 +1048,8 @@ namespace UnityMCP.Editor
             if (terrain == null) return new { error = "Terrain not found" };
 
             var data = terrain.terrainData;
+            if (data.detailResolution <= 0)
+                data.SetDetailResolution(1024, 16);
             Undo.RecordObject(data, "Add Detail Prototype");
 
             var proto = new DetailPrototype();
@@ -1251,6 +1257,77 @@ namespace UnityMCP.Editor
             var terrain = FindTerrain(args);
             if (terrain == null) return new { error = "Terrain not found" };
 
+            // Documented region form: startX/startZ + 2D boolean rows (or the
+            // server-flattened equivalent with width/heightSize). true = solid,
+            // false = hole. Applied in one SetHoles call.
+            if (args.ContainsKey("holes"))
+            {
+                var regionData = terrain.terrainData;
+                int regionHolesResolution = regionData.holesResolution;
+                int regionStartX = args.ContainsKey("startX") ? Convert.ToInt32(args["startX"]) : 0;
+                int regionStartZ = args.ContainsKey("startZ") ? Convert.ToInt32(args["startZ"]) : 0;
+                var holeList = args["holes"] as List<object>;
+                if (holeList == null || holeList.Count == 0)
+                    return new { error = "holes must be a non-empty boolean array or array of rows" };
+
+                int regionWidth = args.ContainsKey("width") ? Convert.ToInt32(args["width"]) : 0;
+                int regionHeight = args.ContainsKey("heightSize") ? Convert.ToInt32(args["heightSize"]) : 0;
+                bool[,] holesRegion;
+
+                if (holeList[0] is List<object> firstRow)
+                {
+                    regionWidth = firstRow.Count;
+                    regionHeight = holeList.Count;
+                    if (regionWidth <= 0) return new { error = "holes rows must not be empty" };
+                    holesRegion = new bool[regionHeight, regionWidth];
+                    for (int z = 0; z < regionHeight; z++)
+                    {
+                        var row = holeList[z] as List<object>;
+                        if (row == null || row.Count != regionWidth)
+                            return new { error = "holes rows must be non-empty and of equal length" };
+                        for (int x = 0; x < regionWidth; x++)
+                        {
+                            if (!(row[x] is bool solid))
+                                return new { error = "holes values must be booleans (true = solid, false = hole)" };
+                            holesRegion[z, x] = solid;
+                        }
+                    }
+                }
+                else
+                {
+                    if (regionWidth <= 0 || regionHeight <= 0 || regionWidth * regionHeight != holeList.Count)
+                        return new { error = "Flat holes require width and heightSize matching the array length" };
+                    holesRegion = new bool[regionHeight, regionWidth];
+                    for (int i = 0; i < holeList.Count; i++)
+                    {
+                        if (!(holeList[i] is bool solid))
+                            return new { error = "holes values must be booleans (true = solid, false = hole)" };
+                        holesRegion[i / regionWidth, i % regionWidth] = solid;
+                    }
+                }
+
+                if (regionStartX < 0 || regionStartZ < 0 || regionStartX + regionWidth > regionHolesResolution || regionStartZ + regionHeight > regionHolesResolution)
+                    return new { error = $"holes region is out of bounds for holesResolution {regionHolesResolution}" };
+
+                Undo.RecordObject(regionData, "Set Terrain Holes");
+                regionData.SetHoles(regionStartX, regionStartZ, holesRegion);
+                terrain.Flush();
+                int holesCut = 0;
+                for (int z = 0; z < regionHeight; z++)
+                    for (int x = 0; x < regionWidth; x++)
+                        if (!holesRegion[z, x]) holesCut++;
+                return new Dictionary<string, object>
+                {
+                    { "success", true },
+                    { "startX", regionStartX },
+                    { "startZ", regionStartZ },
+                    { "width", regionWidth },
+                    { "height", regionHeight },
+                    { "pointsSet", regionWidth * regionHeight },
+                    { "holesCut", holesCut },
+                };
+            }
+
             float normX = args.ContainsKey("x") ? Convert.ToSingle(args["x"]) : 0.5f;
             float normZ = args.ContainsKey("z") ? Convert.ToSingle(args["z"]) : 0.5f;
             int radius = args.ContainsKey("radius") ? Convert.ToInt32(args["radius"]) : 5;
@@ -1418,6 +1495,7 @@ namespace UnityMCP.Editor
                     var terrainData = new TerrainData();
                     terrainData.heightmapResolution = heightmapRes;
                     terrainData.size = new Vector3(tileWidth, tileHeight, tileLength);
+                    terrainData.SetDetailResolution(1024, 16);
 
                     string dataPath = $"{dataFolder}/{tileName}_Data.asset";
                     AssetDatabase.CreateAsset(terrainData, dataPath);

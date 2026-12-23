@@ -120,3 +120,32 @@ repository's `docs/DECISIONS.md` and are referenced rather than duplicated.
 - Package-gated families (ProBuilder, UMA, Amplify, Shader Graph, VFX Graph,
   MPPM, ParrelSync, memory profiler, etc.) must return structured
   `package_required`/`mode_required` evidence rather than faking support.
+
+## P-012 — Terrain set-holes applies the documented xBase/yBase/holes region
+- Status: implemented and verified via the server terrain details/holes/grid
+  smoke (2026-12-24).
+- The plugin `terrain/set-holes` handler now accepts `startX`/`startZ` plus a
+  flat boolean array with `width`/`heightSize` (server-flattened) and also
+  directly accepts 2D boolean rows. true = solid, false = hole. Bounds are
+  validated against `holesResolution`; the response reports start/width/height,
+  pointsSet and holesCut. The legacy circle form stays supported.
+- The Rust tool layer previously refused the region because the plugin ignored
+  it and cut a hole at the terrain centre; that refusal is removed once the
+  plugin applied region semantics. Invalid hole-row shapes return
+  `invalid_holes_region`. Verified with xBase 0/yBase 0 and
+  `[[true,false],[false,true]]`: holesCut 2 and `GetHoles` readback
+  True/False/False/True.
+- Evidence: server `docs/evidence/phase-7/terrain-details-holes-grid-smoke.json`,
+  `scripts/headless-terrain-details-holes-grid-smoke.mjs`, and server Rust tests.
+
+## P-013 — Script-created TerrainData initialises detail resolution
+- Status: implemented and verified via the server terrain details/holes/grid
+  smoke (2026-12-24).
+- `terrain/create` and `terrain/create-grid` now call
+  `SetDetailResolution(1024, 16)` before asset creation; Unity script-created
+  TerrainData otherwise starts with detailResolution 0. `terrain/add-detail-prototype`
+  also initialises a zero resolution defensively. Paint/scatter/clear otherwise
+  returned success with no stored cells.
+- Verified: readback detail resolution 1024, paint 832 density sum, seeded
+  scatter 262,167 pixels/sum 1,048,668, then clear sum 0.
+- Evidence: server `docs/evidence/phase-7/terrain-details-holes-grid-smoke.json`.
