@@ -101,6 +101,12 @@ repository's `docs/DECISIONS.md` and are referenced rather than duplicated.
   compile or silently ignore the documented argument. Native evidence is in the
   server repository Phase-5 smoke reports.
 
+## P-011 — Terrain paint-layer accepts the schema's opacity parameter
+- Status: implemented and verified via the server terrain-assets smoke (2026-12-24)
+- `terrain/paint-layer` now accepts `opacity` (the documented tool-schema name)
+  as well as the legacy `strength` spelling. Verified with opacity 0.25: the
+  response reports strength 0.25 and the center/radius brush.
+
 ## P-010 — Terrain resize applies heightmap resolution before size
 - Status: implemented and verified via the server terrain-tools smoke (2026-12-24)
 - Unity rescales `TerrainData` X/Z dimensions when `heightmapResolution` changes.

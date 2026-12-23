@@ -427,3 +427,13 @@ parity remains a separate, explicitly unverified caveat.
 - Evidence (server repository):
   `docs/evidence/phase-7/terrain-tools-smoke.json` and
   `scripts/headless-terrain-tools-smoke.mjs`.
+
+### Terrain paint-layer opacity fix
+- `terrain/paint-layer` now resolves the schema's `opacity` argument (falling
+  back to `strength` for older callers), avoiding a silent default-strength paint.
+- Verified through the Rust CLI gateway with opacity 0.25; the response reports
+  strength 0.25 and the requested center/radius, and layer create/info/fill/remove
+  plus tree-prototype/manual tree placement/clear/remove pass in the same smoke.
+- Evidence (server repository):
+  `docs/evidence/phase-7/terrain-assets-smoke.json` and
+  `scripts/headless-terrain-assets-smoke.mjs`.

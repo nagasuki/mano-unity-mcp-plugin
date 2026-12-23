@@ -670,7 +670,10 @@ namespace UnityMCP.Editor
             float normX = args.ContainsKey("x") ? Convert.ToSingle(args["x"]) : 0.5f;
             float normZ = args.ContainsKey("z") ? Convert.ToSingle(args["z"]) : 0.5f;
             int radius = args.ContainsKey("radius") ? Convert.ToInt32(args["radius"]) : 10;
-            float strength = args.ContainsKey("strength") ? Convert.ToSingle(args["strength"]) : 1f;
+            // The tool schema names this parameter "opacity"; accept it alongside
+            // the legacy "strength" spelling used by earlier callers.
+            float strength = args.ContainsKey("opacity") ? Convert.ToSingle(args["opacity"])
+                : args.ContainsKey("strength") ? Convert.ToSingle(args["strength"]) : 1f;
 
             var data = terrain.terrainData;
             int numLayers = data.terrainLayers.Length;
