@@ -12,7 +12,7 @@ Companion server baseline: v2.36.0,
 | 0 — Baseline | PASS | License/NOTICE, route generator 338 baseline, Node + 26 native suites |
 | 3 — Batch bridge | IN_PROGRESS | Managed worker opt-in + manifest/nonce auth + registry + guards implemented; 10 cold launches pass; GUI regression/null-device tests pending |
 | 4 — Supervisor hooks | PASS | Authenticated safe-exit route added; 340 routes; compile + supervisor lifecycle smoke pass |
-| 5 — Authoring parity | IN_PROGRESS | UPM identity migration tested; 86/116 authoring tools have native batch-gpu smoke coverage; prefab asset/variant/nested overrides verified; ScriptableObject + asmdef + prefab-argument guards added; animation/UI pending |
+| 5 — Authoring parity | IN_PROGRESS | 116/116 authoring tools exercised: 115 native batch-gpu successes, 1 GUI-SceneView feature mode-required; all prefab/animation/UI routes exercised; edge matrices + GUI verification + capability promotion pending |
 | 6+ | pending | preview/advanced/execution/workbench/release |
 
 - Working branch: `mano/development`
@@ -235,6 +235,22 @@ verification is still required.
   unpack, reference wiring/clear, and add/remove prefab components/children.
 - Coverage is now 86/116 authoring tools; remaining are 25 animation and 5 UI
   tools. No capability-matrix entry is promoted yet.
+- Animation smoke (server repository `docs/evidence/phase-5/animation-smoke.json`):
+  64 calls, 29 unique tools including all 25 animation tools, 24 assertions,
+  pass. Controllers/layers/parameters/states/transitions/blend trees, clip
+  settings, keys and events, Pptr curve, and Animator assignment were verified.
+- UI authoring smoke (`docs/evidence/phase-5/ui-authoring-smoke.json`): 26 calls,
+  9 unique tools including all 5 UI tools, 11 assertions, pass. Canvas modes,
+  seven UGUI element types, text/image set, counts, and save/reopen persistence
+  were verified. Observed quirk: a camera-mode Canvas serializes
+  `m_RenderMode=1` but `Canvas.renderMode` returns Overlay until `worldCamera`
+  is set; the smoke verifies the native component property instead of trusting
+  the route's summary text.
+- Final authoring coverage report:
+  server `docs/evidence/phase-5/authoring-coverage.json` — 116/116 tools touched,
+  115 batch-gpu successes, 1 GUI-mode-required (`unity_selection_focus_scene_view`).
+  Deeper edge/error matrices and GUI-mode verification are still pending; no
+  capability-matrix entry is promoted yet.
 
 ### Phase 5 checkpoint (partial)
 - Plugin: `54633fd026a3929ff9407d3fb099199699192c9c` — `feat(upm): migrate package identity to com.manostudio.unity-mcp`.
