@@ -12,7 +12,7 @@ Companion server baseline: v2.36.0,
 | 0 — Baseline | PASS | License/NOTICE, route generator 338 baseline, Node + 26 native suites |
 | 3 — Batch bridge | IN_PROGRESS | Managed worker opt-in + manifest/nonce auth + registry + guards implemented; 10 cold launches pass; GUI regression/null-device tests pending |
 | 4 — Supervisor hooks | PASS | Authenticated safe-exit route added; 340 routes; compile + supervisor lifecycle smoke pass |
-| 5 — Authoring parity | BLOCKED (GUI authorization) | 116/116 authoring tools exercised; capability matrix promoted 115 batch-gpu verified + 1 blocked (GUI SceneView focus); animation/UI/prefab/edge routes pass; interactive GUI verification not authorized |
+| 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; capability matrix 115 batch-gpu verified + 1 blocked (GUI-only SceneView focus); animation/UI/prefab/edge routes and headless EditMode/PlayMode test runs pass via CLI and MCP `_meta.project` |
 | 6+ | pending | preview/advanced/execution/workbench/release |
 
 - Working branch: `mano/development`
@@ -164,10 +164,18 @@ State: **PASS** (plugin-side hooks)
 - Plugin: `c853d07575ef308352cd1e1e80a3e6df4f638d13` — `feat(worker): add authenticated safe worker-exit route`.
 - Server: `a9953888d82af281d1fcb44bad9de5aaeb28e58c` — `feat(worker-lifecycle): implement shared supervisor and compilation recovery`.
 
-## Phase 5 — Native authoring parity (in progress)
+## Phase 5 — Native authoring parity (headless scope PASS)
 
-State: **IN_PROGRESS** — UPM identity migration complete; full authoring parity
-verification is still required.
+State: **PASS (headless scope)** — the user clarified that the product must
+work without opening the interactive Unity Editor while still editing
+scenes/prefabs and running tests. All 116 authoring tools were exercised on a
+managed Unity 6000.6.0f1 batch-gpu worker; the capability matrix now records
+115 native-verified tools and only the visual-only SceneView camera route
+(`selection/focus-scene-view`) is blocked as GUI-only with a structured
+`mode_required` reply and safe alternative. Headless EditMode/PlayMode tests and
+MCP stdio `_meta.project` routing were verified in the server repository (see
+server `docs/HEADLESS.md` and `docs/evidence/headless/`). Full upstream GUI-mode
+parity remains a separate, explicitly unverified caveat.
 
 ### UPM identity migration (completed)
 - `package.json`: `name` → `com.manostudio.unity-mcp`, `version` → `2.42.0`,
