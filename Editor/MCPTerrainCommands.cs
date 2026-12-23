@@ -1359,10 +1359,12 @@ namespace UnityMCP.Editor
             float h = args.ContainsKey("height") ? Convert.ToSingle(args["height"]) : data.size.y;
             float l = args.ContainsKey("length") ? Convert.ToSingle(args["length"]) : data.size.z;
 
-            data.size = new Vector3(w, h, l);
-
+            // Unity scales the terrain's X/Z size when heightmapResolution changes.
+            // Apply the new resolution first so the requested size is the final one.
             if (args.ContainsKey("heightmapResolution"))
                 data.heightmapResolution = Convert.ToInt32(args["heightmapResolution"]);
+
+            data.size = new Vector3(w, h, l);
 
             EditorUtility.SetDirty(data);
 

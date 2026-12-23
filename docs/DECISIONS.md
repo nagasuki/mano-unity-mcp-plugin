@@ -101,6 +101,14 @@ repository's `docs/DECISIONS.md` and are referenced rather than duplicated.
   compile or silently ignore the documented argument. Native evidence is in the
   server repository Phase-5 smoke reports.
 
+## P-010 — Terrain resize applies heightmap resolution before size
+- Status: implemented and verified via the server terrain-tools smoke (2026-12-24)
+- Unity rescales `TerrainData` X/Z dimensions when `heightmapResolution` changes.
+  The resize route now applies the requested resolution first and the requested
+  size last, so the returned/read-back dimensions match the caller's request.
+- Verified on Unity 6000.6.0f1 batch-gpu: resize to 120x80x180 at resolution 33
+  returns and reads back exactly that size/resolution (previously 60x80x90).
+
 ## P-003 — Optional integrations stay optional
 - Status: accepted
 - Package-gated families (ProBuilder, UMA, Amplify, Shader Graph, VFX Graph,

@@ -413,3 +413,17 @@ parity remains a separate, explicitly unverified caveat.
   server repository.
 - The shared worker/supervisor smoke and authoring smokes are evidenced here;
   full upstream parity is not claimed.
+
+## Phase 7 — Advanced native parity (in progress)
+
+### Terrain resize ordering fix
+- `Editor/MCPTerrainCommands.cs` now applies `heightmapResolution` before the
+  requested width/height/length. Unity rescales TerrainData X/Z when the
+  heightmap resolution changes after size; the old order returned 60x80x90 for
+  a 120x80x180/33 request.
+- Verified through the Rust CLI advanced-tool gateway on a batch-gpu worker:
+  `unity_terrain_resize` returns and `unity_terrain_info` reads back
+  120x80x180 at resolution 33.
+- Evidence (server repository):
+  `docs/evidence/phase-7/terrain-tools-smoke.json` and
+  `scripts/headless-terrain-tools-smoke.mjs`.
