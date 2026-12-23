@@ -10,10 +10,11 @@ Companion server baseline: v2.36.0,
 | Phase | State | Plugin work |
 |---|---|---|
 | 0 — Baseline | PASS | License/NOTICE, route generator 338 baseline, Node + 26 native suites |
-| 3 — Batch bridge | IN_PROGRESS | Managed worker opt-in + manifest/nonce auth + registry + guards implemented; 10 cold launches pass; GUI regression/null-device tests pending |
-| 4 — Supervisor hooks | PASS | Authenticated safe-exit route added; 340 routes; compile + supervisor lifecycle smoke pass |
+| 3 — Batch bridge | IN_PROGRESS | Managed worker opt-in + manifest/nonce auth + registry + guards implemented; 10 cold `batch-gpu` launches and a `batch-cpu` worker pass (server Phase 6); GUI regression pending |
+| 4 — Supervisor hooks | PASS | Authenticated safe-exit route added; 341 routes (338 upstream + 3 additive); compile + supervisor lifecycle smoke pass |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; capability matrix 115 batch-gpu verified + 1 blocked (GUI-only SceneView focus); animation/UI/prefab/edge routes and headless EditMode/PlayMode test runs pass via CLI and MCP `_meta.project` |
-| 6+ | pending | preview/advanced/execution/workbench/release |
+| 6 — Native previews | IN_PROGRESS | Additive `preview/ui` route and `mano_preview_ui`: isolated uGUI prefab captures at 320x180/1280x720 decoded (magenta swatch, legacy Text pixels), source hashes unchanged; TMP/UI Toolkit, scene UI input, state variants and runtime preview pending |
+| 7+ | pending | advanced/execution/workbench/release |
 
 - Working branch: `mano/development`
 - `upstream` remote preserved; no public fork / origin created (see server
@@ -270,6 +271,35 @@ parity remains a separate, explicitly unverified caveat.
   error text. The CLI maps structured mode/package/version requirements to exit
   code 4. The route remains blocked for full upstream GUI parity until GUI mode
   can be verified; the headless Phase-5 scope is PASS.
+
+### Native uGUI prefab preview route (Phase 6)
+
+- Added `Editor/MCPPreviewCommands.cs` (+ `.meta`) and the additive bridge route
+  `preview/ui`; `MCPBridgeServer.Routes.g.cs` regenerated to **341 routes**
+  (338 upstream + `mano/worker-info` + `mano/worker-exit` + `preview/ui`).
+- Input slice: uGUI prefab asset path + explicit width/height. The route creates
+  a temporary additive scene, makes it active only for the capture, instantiates
+  a prefab copy there, converts active ScreenSpaceOverlay canvases on that copy
+  to ScreenSpaceCamera with a private camera, forces canvas/layout updates
+  (optional TMP `ForceMeshUpdate` by reflection), renders to a RenderTexture and
+  encodes PNG. Cleanup destroys preview objects/textures, restores
+  `RenderTexture.active` and the previous active scene, and closes the temporary
+  scene without saving. No source prefab/scene file is saved.
+- Verified through the server MCP smoke on Unity 6000.6.0f1 batch-gpu:
+  - `sizes:["320x180","1280x720"]` returned 2 PNG blocks with matching IHDR
+    dimensions and per-size `ui-prefab-capture` metadata;
+  - decoded 1280x720 pixels: black corner, magenta swatch interior [255,0,255],
+    220 sampled white legacy Text pixels in the label region;
+  - decoded 320x180 corner was magenta because the centered swatch covers the
+    smaller viewport;
+  - prefab and scene SHA-256 unchanged after capture, current scene still had
+    `PreviewCanvas` and no preview-only objects; missing prefab returned
+    `asset_not_found`; scene input and non-default state were rejected.
+- Evidence (server repository):
+  `docs/evidence/phase-6/ui-prefab-preview-smoke.json` and
+  `scripts/headless-ui-preview-smoke.mjs`. The server capability matrix records
+  `mano_preview_ui` as `implemented_unverified` because scene UI input, state
+  variants, TMP fixture coverage and UI Toolkit remain pending.
 
 ### Graphics-device capture guard and batch-cpu verification (Phase 6)
 

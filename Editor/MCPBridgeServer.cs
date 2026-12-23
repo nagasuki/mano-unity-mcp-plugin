@@ -1367,6 +1367,9 @@ namespace UnityMCP.Editor
                     return MCPGraphicsCommands.CaptureSceneView(args);
                 case "graphics/game-capture":
                     return MCPGraphicsCommands.CaptureGameView(args);
+                // Mano-only additive native preview route.
+                case "preview/ui":
+                    return MCPPreviewCommands.CaptureUi(args);
                 case "graphics/prefab-render":
                     return MCPGraphicsCommands.RenderPrefabPreview(args);
                 case "graphics/mesh-info":
