@@ -13,7 +13,7 @@ Companion server baseline: v2.36.0,
 | 3 — Batch bridge | IN_PROGRESS | Managed worker opt-in + manifest/nonce auth + registry + guards implemented; 10 cold `batch-gpu` launches and a `batch-cpu` worker pass (server Phase 6); GUI regression pending |
 | 4 — Supervisor hooks | PASS | Authenticated safe-exit route added; 342 routes (338 upstream + 4 additive); compile + supervisor lifecycle smoke pass |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; capability matrix 115 batch-gpu verified + 1 blocked (GUI-only SceneView focus); animation/UI/prefab/edge routes and headless EditMode/PlayMode test runs pass via CLI and MCP `_meta.project` |
-| 6 — Native previews | IN_PROGRESS | Additive `preview/ui` + deferred `preview/uitk` routes and `mano_preview_ui`: isolated uGUI prefab/scene, TMP LiberationSans SDF and **UI Toolkit prefab UIDocument** captures decoded, scene/open/untitled guards, approximate labels, source hashes unchanged; UI Toolkit scene, state variants and runtime preview pending |
+| 6 — Native previews | IN_PROGRESS | Additive `preview/ui` + deferred `preview/uitk` routes and `mano_preview_ui`: isolated uGUI prefab/scene, TMP LiberationSans SDF and **UI Toolkit prefab+scene UIDocument** captures decoded, scene/open/untitled guards, approximate labels, source hashes unchanged; UI Toolkit runtime interaction, state variants and runtime preview pending |
 | 7+ | pending | advanced/execution/workbench/release |
 
 - Working branch: `mano/development`
@@ -272,7 +272,7 @@ parity remains a separate, explicitly unverified caveat.
   code 4. The route remains blocked for full upstream GUI parity until GUI mode
   can be verified; the headless Phase-5 scope is PASS.
 
-### Native UI preview routes (Phase 6: uGUI, TMP, UI Toolkit prefab)
+### Native UI preview routes (Phase 6: uGUI, TMP, UI Toolkit prefab/scene)
 
 - Added `Editor/MCPPreviewCommands.cs` (+ `.meta`) and additive bridge routes
   `preview/ui` (sync uGUI) and deferred `preview/uitk` (UI Toolkit);
@@ -296,14 +296,14 @@ parity remains a separate, explicitly unverified caveat.
   `convertedOverlayCanvases`, `approximate` and `approximationReason`; the MCP
   metadata exposes `approximate:true` when any ScreenSpaceOverlay canvas was
   converted, and notes this is not an exact composed Game View capture.
-- UI Toolkit prefab path: the sync uGUI route detects `UIDocument`-only content
-  and returns `ui_toolkit_required`; the MCP server retries through the deferred
+- UI Toolkit path: the sync uGUI route detects `UIDocument`-only content and
+  returns `ui_toolkit_required`; the MCP server retries through the deferred
   `preview/uitk` route (`CaptureUiToolkitDeferred`). That route opens/instantiates
-  an isolated additive copy, replaces each UIDocument's PanelSettings with an
-  isolated copy (per original asset) whose `targetTexture` is a RenderTexture,
-  waits 10 `EditorApplication.update` frames for the native runtime panel, reads
-  RGBA pixels, then restores/closes without saving. UGUI and UI Toolkit result
-  metadata differ (`renderer`, `kind`, `approximate`).
+  an isolated additive copy (prefab or scene), replaces each UIDocument's
+  PanelSettings with an isolated copy (per original asset) whose `targetTexture`
+  is a RenderTexture, waits 10 `EditorApplication.update` frames for the native
+  runtime panel, reads RGBA pixels, then restores/closes without saving. UGUI and
+  UI Toolkit result metadata differ (`renderer`, `kind`, `approximate`).
 - Verified through the server MCP smoke on Unity 6000.6.0f1 batch-gpu:
   - prefab and scene inputs each returned 2 PNG blocks for 320x180/1280x720 with
     matching IHDR dimensions and per-size `ui-prefab-capture` / `ui-scene-capture`
@@ -320,22 +320,23 @@ parity remains a separate, explicitly unverified caveat.
     prefab and scene captures; the smoke imports official TMP Essential
     Resources through native `AssetDatabase.ImportPackage` when missing.
   - UI Toolkit prefab (UXML inline styles + native PanelSettings asset,
-    UIDocument prefab) rendered at 320x180 and 640x360 with a blue `[0,0,255]`
-    background, 426 sampled yellow Label pixels, `ui-toolkit-prefab-capture`
-    metadata, and unchanged prefab/UXML/PanelSettings hashes.
-  - dedicated smoke: 51 assertions; overlay conversion labels, TMP, UI Toolkit
-    and active-scene guard were asserted. The current scene was saved to a
-    scratch asset before UI Toolkit prefab capture.
+    UIDocument prefab) **and scene input** rendered at 320x180 and 640x360 with a
+    blue `[0,0,255]` background, 426 sampled yellow Label pixels,
+    `ui-toolkit-prefab-capture`/`ui-toolkit-scene-capture` metadata, unchanged
+    prefab/scene/UXML/PanelSettings hashes and restored previous active scene.
+  - dedicated smoke: 61 assertions; overlay conversion labels, TMP, UI Toolkit
+    prefab+scene and active-scene guard were asserted. The current scene was
+    saved to a scratch asset before UI Toolkit prefab capture.
 - TMP is an optional dependency: initial probes without TMP resources failed
   inside `TMP_Settings`; with TMP Essential Resources imported, TMP rendering is
   verified. Custom TMP fonts/fallback/sprite/rich-text states remain unverified.
 - Evidence (server repository):
   `docs/evidence/phase-6/ui-prefab-preview-smoke.json`,
-  `docs/evidence/phase-6/ui-toolkit-prefab-preview.json`,
+  `docs/evidence/phase-6/ui-toolkit-preview.json`,
   `docs/evidence/phase-6/tmp-fixture-verification.json` and
   `scripts/headless-ui-preview-smoke.mjs`. The server capability matrix records
-  `mano_preview_ui` as `implemented_unverified` because UI Toolkit scene input,
-  state variants and runtime preview remain pending.
+  `mano_preview_ui` as `implemented_unverified` because state variants and
+  runtime preview remain pending.
 
 ### Graphics-device capture guard and batch-cpu verification (Phase 6)
 
