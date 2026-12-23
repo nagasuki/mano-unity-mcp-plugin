@@ -849,6 +849,8 @@ namespace UnityMCP.Editor
                 // Mano-only capability route (authenticated in managed-worker mode).
                 case "mano/worker-info":
                     return MCPManagedWorker.GetWorkerInfo();
+                case "mano/worker-exit":
+                    return MCPManagedWorker.RequestSafeExit(args);
 
                 // ─── Editor State ───
                 case "editor/state":

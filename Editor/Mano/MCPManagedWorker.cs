@@ -8,7 +8,9 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using Debug = UnityEngine.Debug;
 
 namespace UnityMCP.Editor
@@ -50,6 +52,9 @@ namespace UnityMCP.Editor
         private static string _workerId = "";
         private static string _nonce = "";
         private static string _claim = "";
+        private static bool _safeExitScheduled;
+        private static double _safeExitAt;
+        private static string _safeExitSavedScenes = "";
 
         private static string WorkerRoot
         {
@@ -325,6 +330,112 @@ namespace UnityMCP.Editor
             if (!IsManagedWorker) return true;
             string supplied = request != null ? request.Headers[TokenHeader] : null;
             return FixedTimeEquals(supplied, _nonce);
+        }
+
+        /// <summary>
+        /// Safe native shutdown request used by the supervisor. It refuses while
+        /// compiling/updating/playing, refuses unnamed dirty scenes, saves or
+        /// discards named dirty scenes only when explicitly requested, and exits
+        /// via EditorApplication.Exit after a short delay so the ticket response
+        /// can flush. Requires an authenticated managed worker.
+        /// </summary>
+        public static object RequestSafeExit(Dictionary<string, object> args)
+        {
+            if (!IsManagedWorker)
+                return new { success = false, code = "mode_required", error = "mano/worker-exit is only available on a managed worker." };
+            if (_safeExitScheduled)
+                return new { success = true, exitScheduled = true, alreadyScheduled = true, savedScenes = _safeExitSavedScenes };
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating)
+                return new { success = false, code = "compiling", error = "Refusing exit while Unity is compiling or updating assets." };
+            if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isPlaying)
+                return new { success = false, code = "playing", error = "Refusing exit while Play Mode is active or changing." };
+
+            bool saveNamed = GetBool(args, "saveNamedScenes", false);
+            bool discard = GetBool(args, "discardUnsaved", false);
+            var named = new List<Scene>();
+            var unnamed = new List<Scene>();
+            foreach (Scene scene in SceneManager.GetAllScenes())
+            {
+                if (!scene.isDirty) continue;
+                if (string.IsNullOrEmpty(scene.path)) unnamed.Add(scene);
+                else named.Add(scene);
+            }
+            if (unnamed.Count > 0)
+            {
+                return new
+                {
+                    success = false,
+                    code = "unnamed_dirty_scene",
+                    error = "Refusing exit because an unsaved scene has no asset path. Save it with an explicit path before stopping the worker.",
+                    unnamedScenes = unnamed.Count,
+                };
+            }
+            if (named.Count > 0 && !saveNamed && !discard)
+            {
+                var names = new List<string>();
+                foreach (Scene scene in named) names.Add(scene.path);
+                return new
+                {
+                    success = false,
+                    code = "dirty_scenes",
+                    error = "Refusing exit with dirty saved scenes. Retry with saveNamedScenes=true or discardUnsaved=true explicitly.",
+                    dirtyScenes = names,
+                };
+            }
+            var saved = new List<string>();
+            var discarded = new List<string>();
+            if (saveNamed)
+            {
+                foreach (Scene scene in named)
+                {
+                    if (!EditorSceneManager.SaveScene(scene, scene.path))
+                    {
+                        return new
+                        {
+                            success = false,
+                            code = "save_failed",
+                            error = "Failed to save scene: " + scene.path,
+                            savedScenes = saved,
+                        };
+                    }
+                    saved.Add(scene.path);
+                }
+                AssetDatabase.SaveAssets();
+            }
+            else if (discard)
+            {
+                foreach (Scene scene in named) discarded.Add(scene.path);
+            }
+
+            _safeExitSavedScenes = string.Join(",", saved);
+            _safeExitScheduled = true;
+            _safeExitAt = EditorApplication.timeSinceStartup + 0.5;
+            EditorApplication.update -= SafeExitTick;
+            EditorApplication.update += SafeExitTick;
+            return new
+            {
+                success = true,
+                exitScheduled = true,
+                savedScenes = saved,
+                discardedScenes = discarded,
+            };
+        }
+
+        private static void SafeExitTick()
+        {
+            if (!_safeExitScheduled) return;
+            if (EditorApplication.timeSinceStartup < _safeExitAt) return;
+            _safeExitScheduled = false;
+            EditorApplication.update -= SafeExitTick;
+            EditorApplication.Exit(0);
+        }
+
+        private static bool GetBool(Dictionary<string, object> args, string key, bool fallback)
+        {
+            if (args == null || !args.TryGetValue(key, out object value) || value == null) return fallback;
+            if (value is bool b) return b;
+            bool parsed;
+            return bool.TryParse(value.ToString(), out parsed) ? parsed : fallback;
         }
 
         public static Dictionary<string, object> GetRegistryMetadata()

@@ -46,11 +46,22 @@ repository's `docs/DECISIONS.md` and are referenced rather than duplicated.
   consistency; it does not inspect Windows ACLs itself. The supervisor owns
   directory/file ACLs and must not pass nonces as command-line arguments.
 
-## P-005 — Additive Mano route
-- `mano/worker-info` is read-only, present in the generated registry (339 total
-  after Phase 3) and authenticated in managed mode. Baseline God parity remains
-  338 routes; the additive route is tracked separately from the pinned upstream
-  manifests.
+## P-005 — Additive Mano routes
+- `mano/worker-info` is read-only, present in the generated registry and
+  authenticated in managed mode.
+- `mano/worker-exit` is a write route (POST-only, authenticated) used by the
+  supervisor for safe native exit. It is never available on non-managed workers.
+- Route registry count after Phase 4: **340**. Baseline parity remains 338; the
+  additive Mano routes are tracked separately from the pinned upstream manifests.
+
+## P-006 — Safe worker exit is explicit and lossless by default
+- `mano/worker-exit` (Phase 4) refuses compilation/update/play transitions,
+  always refuses unnamed dirty scenes, and refuses named dirty scenes unless the
+  supervisor explicitly passes save or discard flags. It never calls
+  `EditorApplication.Exit` until those checks pass, and it relies on a 0.5 s
+  delay so queue responses flush before process exit.
+- Test-runner job leases are not inspected inside the plugin exit handler yet;
+  the supervisor owns those leases. This is a documented limitation.
 
 ## P-003 — Optional integrations stay optional
 - Status: accepted

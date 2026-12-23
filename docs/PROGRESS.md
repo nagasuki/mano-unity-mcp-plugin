@@ -11,6 +11,7 @@ Companion server baseline: v2.36.0,
 |---|---|---|
 | 0 — Baseline | PASS | License/NOTICE, route generator 338 baseline, Node + 26 native suites |
 | 3 — Batch bridge | IN_PROGRESS | Managed worker opt-in + manifest/nonce auth + registry + guards implemented; 10 cold launches pass; GUI regression/null-device tests pending |
+| 4 — Supervisor hooks | PASS | Authenticated safe-exit route added; 340 routes; compile + supervisor lifecycle smoke pass |
 | 5+ | pending | authoring/advanced native validation |
 
 - Working branch: `mano/development`
@@ -118,3 +119,47 @@ smoke and a real graphics-null-device run remain unexecuted.
 Phase 4 — add safe worker shutdown/drain support where needed, then implement the
 shared native supervisor daemon, worker lifecycle, memory metrics, compile/reload
 recovery and CLI integration.
+
+## Phase 4 — Supervisor shutdown hooks
+
+State: **PASS** (plugin-side hooks)
+
+### Changes
+- Added authenticated route `mano/worker-exit` (write route; requires POST and
+  managed-worker token) and `MCPManagedWorker.RequestSafeExit`.
+- Safe-exit rules:
+  - refuses while `EditorApplication.isCompiling`/`isUpdating`, or when Play Mode
+    is active or changing;
+  - refuses any unnamed dirty scene (`unnamed_dirty_scene`), without exception;
+  - refuses dirty named scenes unless `saveNamedScenes=true` or
+    `discardUnsaved=true` is explicitly supplied (`dirty_scenes`);
+  - when saving, saves each named dirty scene plus `AssetDatabase.SaveAssets()`
+    and fails closed on save failure;
+  - exits via `EditorApplication.Exit(0)` after a 0.5 s main-thread tick so the
+    queue ticket response can flush. Native `OnQuitting` unregisters the registry
+    entry.
+- Regenerated `MCPBridgeServer.Routes.g.cs`: **340 routes**. Additive Mano routes
+  are now `mano/worker-info` (read-only) and `mano/worker-exit` (write).
+- Compile validation in the disposable Unity 6000.6.0f1 fixtures: zero errors.
+- Supervisor integration smoke (server repo) exercised dirty unnamed refusal,
+  named dirty discard, safe exit with exit code 0, no forced kill in daemon
+  teardown, idle auto-stop and daemon shutdown.
+
+### Tests/commands
+- `node tools~/generate-routes.mjs --check` → 340 routes.
+- Unity batch compile via disposable fixture (`-batchmode -nographics -quit`) →
+  exit 0.
+- Managed-worker smoke from Phase 3 remains valid; the new safe-exit route was
+  exercised end to end by server `manou worker stop` / `daemon stop`.
+
+### Issues / not executed
+- No in-daemon detection of active Unity Test Runner jobs during safe exit yet;
+  test/job leases are enforced by the supervisor only for its own leases.
+  This must be closed before claiming a durable job system.
+- `saveNamedScenes` does not save dirty prefab-stage or arbitrary non-scene
+  assets beyond `AssetDatabase.SaveAssets()`.
+- GUI regression and graphics-null-device tests remain pending as in Phase 3.
+
+### Checkpoint
+- Plugin: pending commit `feat(worker): add authenticated safe worker-exit route`.
+- Server: pending Phase 4 commit; previous `d1a76ee78cb4883102a52eb67541fbedbc938cac`.
