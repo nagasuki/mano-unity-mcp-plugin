@@ -16,12 +16,12 @@ namespace UnityMCP.Editor
     {
         // ─── Helpers ───
 
-        private static bool HasGraphicsDevice()
+        internal static bool HasGraphicsDevice()
         {
             return SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null && SystemInfo.supportsRenderTextures;
         }
 
-        private static object GraphicsRequired(string captureRoute)
+        internal static object GraphicsRequired(string captureRoute)
         {
             return new
             {
@@ -806,3 +806,4 @@ namespace UnityMCP.Editor
         }
     }
 }
+

@@ -57,6 +57,8 @@ namespace UnityMCP.Editor
             { "graphics/prefab-render", MCPGraphicsCommands.CaptureAssetPreview },
             { "graphics/material-info", MCPGraphicsCommands.GetMaterialInfo },
             { "graphics/texture-info", MCPGraphicsCommands.GetTextureInfo },
+            // Mano-only additive deferred UI Toolkit preview route.
+            { "preview/uitk", MCPPreviewCommands.CaptureUiToolkitDeferred },
         };
 
         // ─── Capability handshake (unity-mcp-server PRs #32/#20) ───
