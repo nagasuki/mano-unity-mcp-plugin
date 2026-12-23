@@ -75,7 +75,15 @@ namespace UnityMCP.Editor
             
             var sceneView = SceneView.lastActiveSceneView;
             if (sceneView == null)
-                return new { error = "No active Scene View found" };
+                return new
+                {
+                    success = false,
+                    code = "mode_required",
+                    requiredMode = "gui",
+                    reason = "Scene View camera control requires an interactive Unity Editor window. This batch/headless worker has no active SceneView.",
+                    error = "No active Scene View found in this mode.",
+                    safeAlternative = "Use unity_selection_set for object selection and unity_graphics_scene_capture for offscreen rendering; Scene View framing itself remains GUI-only.",
+                };
 
             if (go != null)
             {

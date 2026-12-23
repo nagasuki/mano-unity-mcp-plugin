@@ -12,7 +12,7 @@ Companion server baseline: v2.36.0,
 | 0 — Baseline | PASS | License/NOTICE, route generator 338 baseline, Node + 26 native suites |
 | 3 — Batch bridge | IN_PROGRESS | Managed worker opt-in + manifest/nonce auth + registry + guards implemented; 10 cold launches pass; GUI regression/null-device tests pending |
 | 4 — Supervisor hooks | PASS | Authenticated safe-exit route added; 340 routes; compile + supervisor lifecycle smoke pass |
-| 5 — Authoring parity | IN_PROGRESS | 116/116 authoring tools exercised: 115 native batch-gpu successes, 1 GUI-SceneView feature mode-required; all prefab/animation/UI routes exercised; edge matrices + GUI verification + capability promotion pending |
+| 5 — Authoring parity | BLOCKED (GUI authorization) | 116/116 authoring tools exercised; capability matrix promoted 115 batch-gpu verified + 1 blocked (GUI SceneView focus); animation/UI/prefab/edge routes pass; interactive GUI verification not authorized |
 | 6+ | pending | preview/advanced/execution/workbench/release |
 
 - Working branch: `mano/development`
@@ -249,8 +249,19 @@ verification is still required.
 - Final authoring coverage report:
   server `docs/evidence/phase-5/authoring-coverage.json` — 116/116 tools touched,
   115 batch-gpu successes, 1 GUI-mode-required (`unity_selection_focus_scene_view`).
-  Deeper edge/error matrices and GUI-mode verification are still pending; no
-  capability-matrix entry is promoted yet.
+- Edge-case smoke (server `docs/evidence/phase-5/edge-cases-smoke.json`): 31
+  calls, 10 unique tools, 12 assertions, pass. Verifies duplicate-name lookup by
+  path/instanceId, inactive object lookup and includeInactive search, save/reopen
+  persistence of both, and in-session Undo.
+- Capability matrix promotion (server `scripts/build-native-authoring-report.mjs`
+  + `promote-native-capability.mjs`): 115 native-verified entries (batch-gpu) and
+  1 blocked GUI-mode entry; 235 implemented_unverified + 11 unverified remain.
+  The contract-only updater now refuses to downgrade verified/blocked entries.
+- `selection/focus-scene-view` in batch now returns a structured
+  `mode_required` response: `requiredMode: "gui"`, reason, safe alternative and
+  error text. The CLI maps structured mode/package/version requirements to exit
+  code 4. The route remains blocked until GUI mode can be verified with user
+  authorization; Phase 5 is marked BLOCKED rather than PASS.
 
 ### Phase 5 checkpoint (partial)
 - Plugin: `54633fd026a3929ff9407d3fb099199699192c9c` — `feat(upm): migrate package identity to com.manostudio.unity-mcp`.
