@@ -62,6 +62,21 @@ namespace UnityMCP.Editor
                 return overwriteError;
 
             var so = ScriptableObject.CreateInstance(soType);
+            // A ScriptableObject type without a MonoScript asset cannot be
+            // serialized as an asset: Unity writes m_Script: {fileID: 0}, the
+            // asset appears to work in the current domain, then loses its type
+            // (and every object reference to it) after reload. Fail closed
+            // instead of creating a corrupt asset. The usual cause is defining
+            // the type in a .cs file whose name does not match the class.
+            if (MonoScript.FromScriptableObject(so) == null)
+            {
+                UnityEngine.Object.DestroyImmediate(so);
+                return new
+                {
+                    error = $"Type '{soType.FullName}' has no MonoScript asset. Define the ScriptableObject in a C# file whose name matches the class (for example '{soType.Name}.cs') and let Unity compile it before creating an asset.",
+                    code = "script_asset_required",
+                };
+            }
             AssetDatabase.CreateAsset(so, path);
             AssetDatabase.SaveAssets();
 

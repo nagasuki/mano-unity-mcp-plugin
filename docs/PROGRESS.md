@@ -12,7 +12,7 @@ Companion server baseline: v2.36.0,
 | 0 — Baseline | PASS | License/NOTICE, route generator 338 baseline, Node + 26 native suites |
 | 3 — Batch bridge | IN_PROGRESS | Managed worker opt-in + manifest/nonce auth + registry + guards implemented; 10 cold launches pass; GUI regression/null-device tests pending |
 | 4 — Supervisor hooks | PASS | Authenticated safe-exit route added; 340 routes; compile + supervisor lifecycle smoke pass |
-| 5 — Authoring parity | IN_PROGRESS | UPM identity migration implemented + native install/uninstall/reinstall tested; full authoring route verification pending |
+| 5 — Authoring parity | IN_PROGRESS | UPM identity migration tested; 67/116 authoring tools now have native batch-gpu smoke coverage; ScriptableObject MonoScript guard added; prefab/animation/UI/delete coverage pending |
 | 6+ | pending | preview/advanced/execution/workbench/release |
 
 - Working branch: `mano/development`
@@ -195,6 +195,25 @@ verification is still required.
     passed again with generation 1.
 - Route generator check after all changes: **340 routes**, up to date.
 - Evidence: `Documentation~/validation/phase-5-upm-identity.json`.
+
+### ScriptableObject asset-integrity guard (Mano safety fix)
+- Native testing exposed an upstream failure: creating a ScriptableObject
+  asset for a type defined in a `.cs` file whose name did not match the class
+  produced an asset with `m_Script: {fileID: 0}`. It worked in the same domain
+  but lost its type and any scene references after save/reopen.
+- `MCPScriptableObjectCommands.CreateScriptableObject` now calls
+  `MonoScript.FromScriptableObject` before creating the asset. If no MonoScript
+  exists it destroys the temporary instance and returns
+  `code: "script_asset_required"` with a corrective message; no asset is
+  written.
+- Native verification after the fix:
+  - correctly filed `ManoProbeSO.cs` → `ManoProbeSO.asset`, referenced from a
+    MonoBehaviour in the scene; save/reopen preserved detail and reference;
+  - mismatched `ManoMismatchedSO` class in `ManoAuthoringProbe.cs` → route
+    refused with a MonoScript-required error and no `.asset` file was created;
+  - full details run: 94 supervisor tool calls, 60 unique tools, 4 explicit
+    assertions, final status pass (server repository script/evidence).
+- This is an intentional additive safety guard, not an upstream parity claim.
 
 ### Phase 5 checkpoint (partial)
 - Plugin: `54633fd026a3929ff9407d3fb099199699192c9c` — `feat(upm): migrate package identity to com.manostudio.unity-mcp`.

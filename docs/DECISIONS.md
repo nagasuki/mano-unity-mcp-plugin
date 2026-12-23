@@ -76,6 +76,18 @@ repository's `docs/DECISIONS.md` and are referenced rather than duplicated.
   the supported removal/add and rollback procedures.
 - A scripted rollback against the pinned upstream package remains pending.
 
+## P-008 — Fail closed when a ScriptableObject type has no MonoScript
+- Status: implemented in Phase 5 after native save/reopen testing found a
+  corrupted asset path.
+- Unity writes `m_Script: {fileID: 0}` when the C# type is defined in a file
+  whose name does not match the class; the asset looks usable until reload then
+  loses its type. `scriptableobject/create` now requires
+  `MonoScript.FromScriptableObject` to resolve before writing an asset and
+  returns `script_asset_required` otherwise.
+- This adds a safety rejection to the upstream command. It is needed for the
+  Mano requirement that authoring operations fail without corrupting assets;
+  the route's error behavior is tracked as a Mano modification.
+
 ## P-003 — Optional integrations stay optional
 - Status: accepted
 - Package-gated families (ProBuilder, UMA, Amplify, Shader Graph, VFX Graph,
