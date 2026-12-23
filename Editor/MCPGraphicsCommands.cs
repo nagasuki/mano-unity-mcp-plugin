@@ -16,6 +16,23 @@ namespace UnityMCP.Editor
     {
         // ─── Helpers ───
 
+        private static bool HasGraphicsDevice()
+        {
+            return SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null && SystemInfo.supportsRenderTextures;
+        }
+
+        private static object GraphicsRequired(string captureRoute)
+        {
+            return new
+            {
+                success = false,
+                error = $"Native offscreen capture ({captureRoute}) requires a graphics device; this managed worker is running without one (batch-cpu/-nographics).",
+                code = "gpu_required",
+                requiredMode = "batch-gpu",
+                safeAlternative = "Switch the project worker to batch-gpu (mano_worker action switch with mode batch-gpu, or manou worker switch --mode batch-gpu), then retry the preview."
+            };
+        }
+
         private static string TextureToBase64(Texture2D tex)
         {
             byte[] bytes = tex.EncodeToPNG();
@@ -175,6 +192,7 @@ namespace UnityMCP.Editor
 
         public static object CaptureAssetPreview(Dictionary<string, object> args)
         {
+            if (!HasGraphicsDevice()) return GraphicsRequired("graphics/asset-preview");
             if (!PreviewDimensions(args, out int width, out int height)) return InvalidCaptureDimensions();
             string path = args.TryGetValue("assetPath", out var value) ? value?.ToString() : "";
             if (string.IsNullOrEmpty(path)) return new { error = "assetPath is required" };
@@ -186,6 +204,7 @@ namespace UnityMCP.Editor
 
         public static void CaptureAssetPreview(Dictionary<string, object> args, Action<object> resolve, Func<bool> isActive)
         {
+            if (!HasGraphicsDevice()) { resolve(GraphicsRequired("graphics/asset-preview")); return; }
             if (!PreviewDimensions(args, out int width, out int height)) { resolve(InvalidCaptureDimensions()); return; }
             string path = args.TryGetValue("assetPath", out var value) ? value?.ToString() : "";
             if (string.IsNullOrEmpty(path)) { resolve(new { error = "assetPath is required" }); return; }
@@ -197,6 +216,7 @@ namespace UnityMCP.Editor
 
         public static object CaptureSceneView(Dictionary<string, object> args)
         {
+            if (!HasGraphicsDevice()) return GraphicsRequired("graphics/scene-capture");
             if (!TryCaptureDimensions(args, out int width, out int height)) return InvalidCaptureDimensions();
 
             var sceneView = SceneView.lastActiveSceneView;
@@ -246,6 +266,7 @@ namespace UnityMCP.Editor
 
         public static object CaptureGameView(Dictionary<string, object> args)
         {
+            if (!HasGraphicsDevice()) return GraphicsRequired("graphics/game-capture");
             if (!TryCaptureDimensions(args, out int width, out int height)) return InvalidCaptureDimensions();
             string cameraName = args.ContainsKey("cameraName") ? args["cameraName"].ToString() : "";
 

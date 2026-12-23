@@ -271,6 +271,26 @@ parity remains a separate, explicitly unverified caveat.
   code 4. The route remains blocked for full upstream GUI parity until GUI mode
   can be verified; the headless Phase-5 scope is PASS.
 
+### Graphics-device capture guard and batch-cpu verification (Phase 6)
+
+- `MCPGraphicsCommands` now checks for a usable graphics device at every
+  offscreen capture entry point (game camera, scene camera, asset preview
+  sync/async) and returns a structured result instead of attempting rendering:
+  `{ success:false, code:"gpu_required", requiredMode:"batch-gpu",
+  safeAlternative:"..." }`.
+- Verified via the server's MCP smoke on Unity 6000.6.0f1:
+  - `mano_worker` switch moved the project from batch-gpu to a **batch-cpu**
+    worker (generation 2, launched with `-nographics`);
+  - the worker bridge remained responsive and MCP `mano_worker status` reported
+    `mode:"batch-cpu"`;
+  - `mano_preview_scene` and direct `unity_graphics_game_capture` both returned
+    structured `gpu_required` JSON with no image block and no hang;
+  - 40 recorded MCP steps / 57 assertions passed, including the earlier
+    batch-gpu scene/preview/test checks.
+- Evidence (server repository):
+  `docs/evidence/phase-6/no-gpu-capture.json` and
+  `docs/evidence/headless/mcp-project-routing-smoke.json`.
+
 ### Headless test-runner dirty-scene guard (Phase-6 discovery)
 
 - Native MCP smoke exposed a batch-mode hazard: starting EditMode tests while
