@@ -1,6 +1,6 @@
 {
   "stamp": {
-    "packageRoot": "Packages/com.anklebreaker.unity-mcp",
+    "packageRoot": "Packages/com.manostudio.unity-mcp",
     "dest": "1-Scripts/Editor/Welcome",
     "mode": "sibling",
     "namespace": "UnityMCP.Editor.Welcome",

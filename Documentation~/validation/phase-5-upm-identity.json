@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "phase": 5,
+  "component": "upm-identity-migration",
+  "from": "com.anklebreaker.unity-mcp@2.41.5",
+  "to": "com.manostudio.unity-mcp@2.42.0",
+  "environment": {
+    "unity": "6000.6.0f1",
+    "project": "disposable fixture .work/phase5-upm-fixture",
+    "dependency": "file:D:/ManoUnityMCP/mano-unity-mcp-plugin"
+  },
+  "preserved": {
+    "assemblyNames": [
+      "AnkleBreaker.UnityMCP.Editor",
+      "AnkleBreaker.UnityMCP.UMA.Editor",
+      "UnityMCP.Editor.Welcome"
+    ],
+    "existingMetaFilesModified": false,
+    "existingMetaGuidsRegenerated": false,
+    "routeRegistryCount": 340,
+    "upstreamAttributionAndLicense": "retained unchanged"
+  },
+  "installFresh": {
+    "unityExit": 0,
+    "compileErrors": 0,
+    "managedWorkerSmoke": {
+      "passed": true,
+      "auth": "401 -> 200 with launch token",
+      "workerInfoGeneration": 1,
+      "nativeSceneCreateMoveSaveReopen": true,
+      "normalBatchExclusion": true
+    }
+  },
+  "uninstall": {
+    "unityExit": 0,
+    "compileErrors": 0,
+    "assemblyPresentBefore": true,
+    "assemblyPresentAfter": false,
+    "packagesLockHasNewIdBefore": true,
+    "packagesLockHasNewIdAfter": false
+  },
+  "reinstall": {
+    "unityExit": 0,
+    "compileErrors": 0,
+    "assemblyPresent": true,
+    "packagesLockHasNewId": true,
+    "managedWorkerSmoke": {
+      "passed": true,
+      "auth": "401 -> 200 with launch token",
+      "workerInfoGeneration": 1,
+      "nativeSceneCreateMoveSaveReopen": true,
+      "normalBatchExclusion": true
+    }
+  },
+  "duplicateIdentityPolicy": "Both package ids share upstream assembly names; side-by-side installation is unsupported and documented in docs/MIGRATION.md. No duplicate bridge package was installed in any fixture.",
+  "rollback": "Manual dependency swap back to the pinned upstream package; documented in docs/MIGRATION.md. Upstream commit 44f072f8f27042ce4f1d6642d8db7e5b11762247 remains at tag upstream-plugin-v2.41.5.",
+  "notExecuted": [
+    "Automatic migration of user scripts that hardcode Packages/com.anklebreaker.unity-mcp paths",
+    "Automatic duplicate old embedded copy removal",
+    "Scripted rollback run against the pinned old package",
+    "Full authoring parity verification (separate Phase-5 gate work)"
+  ]
+}

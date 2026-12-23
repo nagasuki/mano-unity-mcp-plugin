@@ -18,7 +18,7 @@ function Write-FixtureManifest {
     if (!(Test-Path $assets) -or !(Test-Path $settings)) {
         New-Item -ItemType Directory -Force -Path $assets, $packages, $settings | Out-Null
         $pluginPosix = $pluginRoot.Replace('\', '/')
-        $manifest = @{ dependencies = @{ 'com.anklebreaker.unity-mcp' = "file:$pluginPosix" } } | ConvertTo-Json
+        $manifest = @{ dependencies = @{ 'com.manostudio.unity-mcp' = "file:$pluginPosix" } } | ConvertTo-Json
         [System.IO.File]::WriteAllText((Join-Path $packages 'manifest.json'), $manifest)
     }
 }

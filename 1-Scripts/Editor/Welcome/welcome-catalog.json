@@ -194,7 +194,7 @@
       "blurb": "Let your AI agent work inside the Unity Editor.",
       "detect": [
         "folder:Assets/AB/MCPForUnity",
-        "package:com.anklebreaker.unity-mcp",
+        "package:com.manostudio.unity-mcp",
         "welcome:MCPForUnity",
         "asm:AnkleBreaker.MCPForUnity.Editor"
       ],

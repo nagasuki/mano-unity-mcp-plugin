@@ -9,9 +9,23 @@
 
 **The Unity side of a workflow built for multiple projects, multiple agents and multiplayer iteration.** This UPM package runs the editor bridge used by the companion [AnkleBreaker MCP server](https://github.com/AnkleBreaker-Studio/unity-mcp-server).
 
+> **Mano Unity MCP fork.** This repository is a history-preserving derivative of
+> AnkleBreaker Unity MCP (pinned v2.41.5). The UPM package identity is
+> **`com.manostudio.unity-mcp`** (version 2.42.0), matching the native `manou`
+> server/CLI. Upstream source, history, license and attribution are preserved.
+> Implementation progress and limits: [`docs/PROGRESS.md`](docs/PROGRESS.md).
+>
+> **Migration:** remove any existing `com.anklebreaker.unity-mcp` package
+> dependency before installing this package; running both package identities
+> side by side is not supported because they share upstream assembly names.
+> For this local derivative, add the package by path, e.g.
+> `"com.manostudio.unity-mcp": "file:D:/ManoUnityMCP/mano-unity-mcp-plugin"`.
+> Editors/bridge paths below that reference upstream URLs or counts describe
+> upstream documentation unless marked otherwise.
+
 [Install](#installation) · [Watch demos](#see-the-workflow) · [Dashboard](#dashboard-and-monitoring) · [Performance](#measured-improvements) · [Architecture](#how-it-works) · [Validation](#compatibility-and-validation)
 
-| 338 registered editor routes | Fair scheduling between agents | Multiplayer scenario tools |
+| 340 registered editor routes | Fair scheduling between agents | Multiplayer scenario tools |
 |:---:|:---:|:---:|
 | Scenes through optional integrations | FIFO per agent, grouped reads | MPPM controls and clone discovery |
 
@@ -175,7 +189,7 @@ Compiler metadata reuse, visible-row history drawing and paginated result constr
 
 The declared minimum remains **Unity 2021.3.18f1**. All 78 editor sources included in the minimum-version API compiler check pass. Actual older-editor execution is deferred; current live validation uses **Unity 6000.6.2f1 on Windows**.
 
-The companion server has **263 passing tests on eight CI configurations** (Node 18/20/22/24, Windows/Linux); this plugin passes its **338-route registry check**. Native tests and live workflows provide separate Unity evidence. The [delivery summary](https://github.com/AnkleBreaker-Studio/unity-mcp-server/blob/main/docs/modernization-audit.md) records the source checkpoints and limits; the broad compatibility matrix and later focused checks were not all run at one final commit.
+The companion server has **263 passing tests on eight CI configurations** (Node 18/20/22/24, Windows/Linux); this plugin passes its **340-route registry check**. Native tests and live workflows provide separate Unity evidence. The [delivery summary](https://github.com/AnkleBreaker-Studio/unity-mcp-server/blob/main/docs/modernization-audit.md) records the source checkpoints and limits; the broad compatibility matrix and later focused checks were not all run at one final commit.
 
 <details>
 <summary><strong>Explore the tested workflows and their evidence</strong></summary>

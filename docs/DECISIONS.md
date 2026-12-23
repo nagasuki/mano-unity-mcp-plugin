@@ -63,6 +63,19 @@ repository's `docs/DECISIONS.md` and are referenced rather than duplicated.
 - Test-runner job leases are not inspected inside the plugin exit handler yet;
   the supervisor owns those leases. This is a documented limitation.
 
+## P-007 — UPM identity migration preserves assembly names and metas
+- Status: implemented in Phase 5; install/uninstall/reinstall tested on Unity
+  6000.6.0f1.
+- Package identity moves to `com.manostudio.unity-mcp` (version 2.42.0).
+- Existing assembly names, namespaces, source paths and all existing `.meta`
+  GUIDs are deliberately preserved so serialized Unity references continue to
+  resolve. Only the name-based self-lookups (package root, self-test asset
+  search, welcome package detection, test fixture dependency keys) changed.
+- Old and new package identities must not be installed simultaneously because
+  duplicate upstream assembly names would result; `docs/MIGRATION.md` defines
+  the supported removal/add and rollback procedures.
+- A scripted rollback against the pinned upstream package remains pending.
+
 ## P-003 — Optional integrations stay optional
 - Status: accepted
 - Package-gated families (ProBuilder, UMA, Amplify, Shader Graph, VFX Graph,

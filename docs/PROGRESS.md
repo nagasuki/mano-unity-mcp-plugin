@@ -12,7 +12,8 @@ Companion server baseline: v2.36.0,
 | 0 — Baseline | PASS | License/NOTICE, route generator 338 baseline, Node + 26 native suites |
 | 3 — Batch bridge | IN_PROGRESS | Managed worker opt-in + manifest/nonce auth + registry + guards implemented; 10 cold launches pass; GUI regression/null-device tests pending |
 | 4 — Supervisor hooks | PASS | Authenticated safe-exit route added; 340 routes; compile + supervisor lifecycle smoke pass |
-| 5+ | pending | authoring/advanced native validation |
+| 5 — Authoring parity | IN_PROGRESS | UPM identity migration implemented + native install/uninstall/reinstall tested; full authoring route verification pending |
+| 6+ | pending | preview/advanced/execution/workbench/release |
 
 - Working branch: `mano/development`
 - `upstream` remote preserved; no public fork / origin created (see server
@@ -107,8 +108,7 @@ smoke and a real graphics-null-device run remain unexecuted.
 - **AssetImportWorker process**: explicit guard is implemented and only one
   managed entry (the main PID) appeared during imports, but a dedicated test
   against an AssetImportWorker command line was not isolated yet.
-- Package identity migration and `com.manostudio.unity-mcp` uninstall/rollback
-  remain pending (Phase 5).
+- Package identity migration was completed in Phase 5 (see below).
 - No native verification of the Rust server's full route catalog yet.
 
 ### Plugins checkpoint
@@ -161,5 +161,50 @@ State: **PASS** (plugin-side hooks)
 - GUI regression and graphics-null-device tests remain pending as in Phase 3.
 
 ### Checkpoint
-- Plugin: pending commit `feat(worker): add authenticated safe worker-exit route`.
-- Server: pending Phase 4 commit; previous `d1a76ee78cb4883102a52eb67541fbedbc938cac`.
+- Plugin: `c853d07575ef308352cd1e1e80a3e6df4f638d13` — `feat(worker): add authenticated safe worker-exit route`.
+- Server: `a9953888d82af281d1fcb44bad9de5aaeb28e58c` — `feat(worker-lifecycle): implement shared supervisor and compilation recovery`.
+
+## Phase 5 — Native authoring parity (in progress)
+
+State: **IN_PROGRESS** — UPM identity migration complete; full authoring parity
+verification is still required.
+
+### UPM identity migration (completed)
+- `package.json`: `name` → `com.manostudio.unity-mcp`, `version` → `2.42.0`,
+  displayName → `Mano Unity MCP`, description/linkage updated for the Mano server.
+- Self-references updated without touching existing GUIDs:
+  - `Editor/MCPSelfTest.cs` package-asset search root,
+  - `1-Scripts/Editor/Welcome/MCPForUnity.welcome.json` `packageRoot`,
+  - `1-Scripts/Editor/Welcome/welcome-catalog.json` package detect entry,
+  - route-test fixture dependencies in `tools~/managed-worker-smoke.ps1` and
+    `tools~/validate-unity.ps1`.
+- Assembly names deliberately remain `AnkleBreaker.UnityMCP.Editor`,
+  `AnkleBreaker.UnityMCP.UMA.Editor`, `UnityMCP.Editor.Welcome`, and every
+  existing `.meta` GUID is unchanged. No existing `.meta` file was modified.
+- Side-by-side installation of old and new package ids is unsupported because the
+  upstream assembly names would collide; `docs/MIGRATION.md` documents install,
+  migration, rollback and limitations. New generated `docs/MIGRATION.md.meta` is
+  additive only.
+- Native disposable-fixture validation (Unity 6000.6.0f1):
+  - fresh install under the new id: Unity compile exit 0, worker smoke passed
+    (manifest auth 401→200, generation 1, native scene create/move/save/reopen,
+    normal CI batch exclusion);
+  - uninstall: Unity exit 0, package assembly removed, new id gone from
+    `packages-lock.json`;
+  - reinstall: Unity exit 0, assembly and lock entry restored, worker smoke
+    passed again with generation 1.
+- Route generator check after all changes: **340 routes**, up to date.
+- Evidence: `Documentation~/validation/phase-5-upm-identity.json`.
+
+### Still pending for Phase-5 gate
+- Verify every scene/gameobject/component/prefab/asset/script/asmdef/
+  ScriptableObject/hierarchy/search/taglayer/settings/selection/undo/history
+  authoring route in its declared mode, including nested prefab/variant
+  overrides, inactive objects, duplicate names, save/reopen persistence, failed
+  changes, Undo in the same session, user-confirmation guards and no source-asset
+  corruption.
+- Batch-safe native adaptations and inspection/removal of remaining GUI/UserAction
+  dependencies.
+- A scripted rollback run against the pinned upstream package.
+- Only the shared worker/supervisor smoke and UPM migration are evidenced here;
+  no full authoring-parity claim is made.
