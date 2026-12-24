@@ -503,3 +503,14 @@ parity remains a separate, explicitly unverified caveat.
   unverified; `unity_graphics_game_capture` remains the verified offscreen
   alternative. Evidence:
   `docs/evidence/phase-7/gui-mode-required-smoke.json`.
+
+### Frame Debugger headless mode_required
+
+- Batch-gpu workers produce no rendered Game-view Frame Debugger events (even
+  during Play Mode). `debugger/events` and `debugger/event-details` now return a
+  structured `mode_required` (`requiredMode: gui`) result with a safe
+  alternative when the event count is zero in batch mode. Enable/disable and
+  non-empty event paths are unchanged.
+- Verified via server `scripts/headless-gui-mode-required-smoke.mjs` (now 12
+  assertions); both routes return mode_required/gui, no image payloads, CLI exit
+  4. Evidence: `docs/evidence/phase-7/gui-mode-required-smoke.json`; server D-035.

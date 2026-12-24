@@ -20,6 +20,19 @@ namespace UnityMCP.Editor
     /// </summary>
     public static class MCPProfilerCommands
     {
+        static Dictionary<string, object> FrameDebuggerModeRequired(string routeError)
+        {
+            return new Dictionary<string, object>
+            {
+                { "success", false },
+                { "error", routeError },
+                { "code", "mode_required" },
+                { "requiredMode", "gui" },
+                { "reason", "Frame Debugger event data is produced by interactive Game/Scene view rendering; a batch/headless worker has no rendered view even during Play Mode." },
+                { "safeAlternative", "Use unity_profiler_frame_data or unity_profiler_analyze for headless profiling; inspect Frame Debugger events in an interactive Unity Editor." },
+            };
+        }
+
         // Cached reflection types for Frame Debugger (Unity 6+)
         private static Type _fdUtilType;
         private static Type _fdEventDataType;
@@ -346,11 +359,15 @@ namespace UnityMCP.Editor
 
             int count = GetFDStaticInt("count");
             if (count <= 0)
+            {
+                if (Application.isBatchMode)
+                    return FrameDebuggerModeRequired("No Frame Debugger events are available in this headless batch mode. Frame Debugger event capture requires an interactive Unity Editor with a rendered view.");
                 return new Dictionary<string, object>
                 {
                     { "error", "No frame debugger events. Make sure the Frame Debugger is enabled (call debugger/enable) and the game has rendered at least one frame." },
                     { "eventCount", 0 },
                 };
+            }
 
             int maxEvents = args.ContainsKey("maxEvents")
                 ? Convert.ToInt32(args["maxEvents"])
@@ -418,6 +435,8 @@ namespace UnityMCP.Editor
             ResolveFDTypes();
             if (_fdUtilType == null || _fdEventDataType == null)
                 return new Dictionary<string, object> { { "error", "Frame Debugger types not found." } };
+            if (Application.isBatchMode && GetFDStaticInt("count") <= 0)
+                return FrameDebuggerModeRequired("No Frame Debugger event details are available in this headless batch mode. Event details require an interactive Unity Editor with a rendered view.");
 
             // eventIndex is the schema key; index is what older servers sent. A supplied index that is
             // not an integer is an error: defaulting to the selected event returns the wrong draw call.

@@ -194,3 +194,19 @@ repository's `docs/DECISIONS.md` and are referenced rather than duplicated.
   image payload; no screenshot files were created. GUI-mode success was not
   opened/verified. Evidence:
   `docs/evidence/phase-7/gui-mode-required-smoke.json`; server decision D-031.
+
+## P-017 — Frame Debugger event/detail routes return mode_required when headless has no rendered events
+- Status: implemented and verified for structured headless response; GUI success
+  unverified (2026-12-24).
+- Unity 6000.6.0f1 batch-gpu workers produce no rendered Game-view frame events
+  (Play Mode included). `MCPProfilerCommands.GetFrameEvents` and
+  `GetFrameEventDetails` now return `success:false`, `code:mode_required`,
+  `requiredMode:gui`, reason and safe alternative when `Application.isBatchMode`
+  and Frame Debugger event count is zero.
+- Verified through server `scripts/headless-gui-mode-required-smoke.mjs`:
+  `unity_debugger_events` and `unity_debugger_event_details` return the
+  structured result (exit code 4) alongside the six scene/screenshot routes; smoke
+  now 12 assertions. GUI event success unverified; headless profiler frame data
+  and debugger enable/disable remain separately verified.
+- Evidence (server repository):
+  `docs/evidence/phase-7/gui-mode-required-smoke.json`; server decision D-035.
