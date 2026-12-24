@@ -16,10 +16,28 @@ namespace UnityMCP.Editor
     /// </summary>
     public static class MCPScreenshotCommands
     {
+        static Dictionary<string, object> ModeRequired(string error, string safeAlternative)
+        {
+            return new Dictionary<string, object>
+            {
+                { "success", false },
+                { "code", "mode_required" },
+                { "requiredMode", "gui" },
+                { "reason", "This route requires an interactive Unity Editor window; the batch/headless worker has no available Editor UI." },
+                { "error", error },
+                { "safeAlternative", safeAlternative },
+            };
+        }
+
         // ─── Capture Game View ───
 
         public static object CaptureGameView(Dictionary<string, object> args)
         {
+            if (Application.isBatchMode)
+                return ModeRequired(
+                    "Game View screenshots require an interactive Unity Editor Game View; this batch/headless worker has no rendered Game View frame.",
+                    "Use unity_graphics_game_capture (or manou preview scene) for offscreen camera capture; Game View screenshots remain GUI-only.");
+
             string path = args.ContainsKey("path") ? args["path"].ToString() : "";
             if (string.IsNullOrEmpty(path))
                 path = "Assets/Screenshots/GameView_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".png";
@@ -57,7 +75,9 @@ namespace UnityMCP.Editor
 
             var sceneView = SceneView.lastActiveSceneView;
             if (sceneView == null)
-                return new { error = "No active Scene View found" };
+                return ModeRequired(
+                    "No active Scene View found in this mode.",
+                    "Use unity_graphics_game_capture (or manou preview scene) for offscreen camera capture; Scene View screenshots remain GUI-only.");
 
             // Ensure directory exists
             string dir = Path.GetDirectoryName(path)?.Replace('\\', '/');
@@ -132,7 +152,9 @@ namespace UnityMCP.Editor
         {
             var sceneView = SceneView.lastActiveSceneView;
             if (sceneView == null)
-                return new { error = "No active Scene View found" };
+                return ModeRequired(
+                    "No active Scene View found in this mode.",
+                    "Use unity_scene_info or unity_scene_hierarchy for scene state; Scene View camera control remains GUI-only.");
 
             var pivot = sceneView.pivot;
             var rotation = sceneView.rotation.eulerAngles;
@@ -162,7 +184,9 @@ namespace UnityMCP.Editor
         {
             var sceneView = SceneView.lastActiveSceneView;
             if (sceneView == null)
-                return new { error = "No active Scene View found" };
+                return ModeRequired(
+                    "No active Scene View found in this mode.",
+                    "Use unity_scene_info or unity_scene_hierarchy for scene state; Scene View camera control remains GUI-only.");
 
             var updated = new List<string>();
 
@@ -247,6 +271,11 @@ namespace UnityMCP.Editor
             var win = FindWindow(window, out int matchCount, out var matches);
             if (win == null)
             {
+                if (matchCount == 0 && Application.isBatchMode)
+                    return ModeRequired(
+                        "No EditorWindow matches '" + window + "' in this mode.",
+                        "Use unity_graphics_game_capture for camera-based captures; EditorWindow screenshots remain GUI-only.");
+
                 var error = Err(matchCount > 1
                     ? "Ambiguous: " + matchCount + " windows match '" + window + "'. Use a unique title or an id: selector from candidates."
                     : "No EditorWindow matches '" + window + "'.");

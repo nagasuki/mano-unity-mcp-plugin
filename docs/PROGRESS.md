@@ -490,3 +490,16 @@ parity remains a separate, explicitly unverified caveat.
   298,909,760-byte `.snap` file (38 assertions; file removed after sizing).
 - Evidence (server repository):
   `docs/evidence/phase-7/optional-packages-smoke.json`.
+
+### GUI-only headless mode_required routes
+
+- Six visual routes now return a structured `mode_required` result
+  (`requiredMode: gui`, reason, safeAlternative) in batch/headless workers:
+  scene-view info/camera, Scene View/EditorWindow/Game screenshots and graphics
+  scene capture. `screenshot/game` no longer reports a scheduled success without
+  a rendered Game View.
+- Verified via server `scripts/headless-gui-mode-required-smoke.mjs` (10
+  assertions; no image payloads or screenshot files). GUI-mode success remains
+  unverified; `unity_graphics_game_capture` remains the verified offscreen
+  alternative. Evidence:
+  `docs/evidence/phase-7/gui-mode-required-smoke.json`.

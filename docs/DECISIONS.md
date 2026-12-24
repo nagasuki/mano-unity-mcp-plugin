@@ -179,3 +179,18 @@ repository's `docs/DECISIONS.md` and are referenced rather than duplicated.
   Snapshot contents were not parsed and the file was removed after sizing.
 - Evidence (server repository):
   `docs/evidence/phase-7/optional-packages-smoke.json`; server decision D-029.
+
+## P-016 — GUI-only screenshot/SceneView routes return structured headless mode_required
+- Status: implemented and verified for structured headless response; GUI success
+  unverified (2026-12-24).
+- Routes sceneview/info, sceneview/set-camera, screenshot/game, screenshot/scene,
+  screenshot/editor-window and graphics/scene-capture now return
+  `success:false`, `code: mode_required`, `requiredMode: gui`, a reason and a
+  safeAlternative when no interactive Editor UI exists. `screenshot/game`
+  previously reported a scheduled success in batch mode even though no Game View
+  rendered/wrote a file.
+- Verified via server `scripts/headless-gui-mode-required-smoke.mjs` (10
+  assertions): all six routes returned mode_required/gui/safeAlternative with no
+  image payload; no screenshot files were created. GUI-mode success was not
+  opened/verified. Evidence:
+  `docs/evidence/phase-7/gui-mode-required-smoke.json`; server decision D-031.

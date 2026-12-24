@@ -221,7 +221,15 @@ namespace UnityMCP.Editor
 
             var sceneView = SceneView.lastActiveSceneView;
             if (sceneView == null)
-                return new { error = "No active Scene View found" };
+                return new
+                {
+                    success = false,
+                    error = "No active Scene View found in this mode.",
+                    code = "mode_required",
+                    requiredMode = "gui",
+                    reason = "Scene View capture requires an interactive Unity Editor window; this batch/headless worker has no active SceneView.",
+                    safeAlternative = "Use unity_graphics_game_capture with a camera for offscreen rendering; Scene View capture remains GUI-only.",
+                };
 
             var camera = sceneView.camera;
             if (camera == null) return new { error = "The active Scene View has no render camera" };
