@@ -478,3 +478,15 @@ parity remains a separate, explicitly unverified caveat.
   or an interactive Game view.
 - Evidence (server repository):
   `docs/evidence/phase-8/playmode-profiler-smoke.json`.
+
+### Memory Profiler snapshot API discovery
+
+- `Unity.Profiling.Memory.MemoryProfiler` and `CaptureFlags` live in
+  `UnityEngine.CoreModule` on Unity 6000.6.0f1; the old experimental editor
+  namespaces are absent. `MCPMemoryProfilerCommands.TakeMemorySnapshot` now
+  tries the modern UnityEngine type/flags first and retains legacy fallbacks.
+- Verified with Memory Profiler 1.2.2 via the server
+  `headless-optional-packages-smoke.mjs`: returned a snapshot path and wrote a
+  298,909,760-byte `.snap` file (38 assertions; file removed after sizing).
+- Evidence (server repository):
+  `docs/evidence/phase-7/optional-packages-smoke.json`.

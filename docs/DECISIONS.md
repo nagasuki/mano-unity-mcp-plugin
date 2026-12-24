@@ -162,3 +162,20 @@ repository's `docs/DECISIONS.md` and are referenced rather than duplicated.
   hierarchy items. Frame Debugger events/detail remain headless-limited because
   batchmode produced no rendered Game-view events.
 - Evidence: server `docs/evidence/phase-8/playmode-profiler-smoke.json`.
+
+## P-015 — Memory snapshot resolves the Unity 6 UnityEngine.CoreModule API
+- Status: implemented and verified via server optional-packages smoke
+  (2026-12-24).
+- Unity 6000.6.0f1 exposes `Unity.Profiling.Memory.MemoryProfiler` and its
+  `CaptureFlags` in `UnityEngine.CoreModule`; the old plugin reflection looked
+  only for `UnityEditor.Profiling.Memory.Experimental.MemoryProfiler` and
+  reported the API absent.
+- `MCPMemoryProfilerCommands.TakeMemorySnapshot` now tries the modern
+  UnityEngine names before legacy namespaces. The modern 3-argument TakeSnapshot
+  overload is called with CaptureFlags 0x1F; callbacks still report completion
+  or failure.
+- Verified with Memory Profiler 1.2.2: snapshotPath returned and a
+  298,909,760-byte `.snap` was written; optional-packages smoke is 38 assertions.
+  Snapshot contents were not parsed and the file was removed after sizing.
+- Evidence (server repository):
+  `docs/evidence/phase-7/optional-packages-smoke.json`; server decision D-029.

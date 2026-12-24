@@ -307,10 +307,16 @@ namespace UnityMCP.Editor
             {
                 // Use reflection to call the experimental MemoryProfiler API
                 // UnityEditor.Profiling.Memory.Experimental.MemoryProfiler.TakeSnapshot(path, callback, captureFlags)
+                // Unity 6 exposes the memory snapshot API in UnityEngine.CoreModule
+                // under Unity.Profiling.Memory. Try the current names first, then the
+                // pre-Unity-6 experimental namespaces for older editor compatibility.
                 var memProfilerType = Type.GetType(
-                    "UnityEditor.Profiling.Memory.Experimental.MemoryProfiler, UnityEditor.CoreModule")
-                    ?? Type.GetType(
-                    "UnityEditor.Profiling.Memory.Experimental.MemoryProfiler, UnityEditor");
+                    "Unity.Profiling.Memory.MemoryProfiler, UnityEngine.CoreModule")
+                    ?? Type.GetType("Unity.Profiling.Memory.MemoryProfiler, UnityEngine")
+                    ?? Type.GetType("UnityEngine.Profiling.Memory.Experimental.MemoryProfiler, UnityEngine.CoreModule")
+                    ?? Type.GetType("UnityEngine.Profiling.Memory.Experimental.MemoryProfiler, UnityEngine")
+                    ?? Type.GetType("UnityEditor.Profiling.Memory.Experimental.MemoryProfiler, UnityEditor.CoreModule")
+                    ?? Type.GetType("UnityEditor.Profiling.Memory.Experimental.MemoryProfiler, UnityEditor");
 
                 if (memProfilerType == null)
                 {
@@ -346,9 +352,12 @@ namespace UnityMCP.Editor
                 // and report the path where the snapshot will be saved
                 var captureFlags = 0x1F; // CaptureFlags.ManagedObjects | NativeObjects | NativeAllocations | NativeAllocationSites | NativeStackTraces
                 var captureFlagsType = Type.GetType(
-                    "UnityEditor.Profiling.Memory.Experimental.CaptureFlags, UnityEditor.CoreModule")
-                    ?? Type.GetType(
-                    "UnityEditor.Profiling.Memory.Experimental.CaptureFlags, UnityEditor");
+                    "Unity.Profiling.Memory.CaptureFlags, UnityEngine.CoreModule")
+                    ?? Type.GetType("Unity.Profiling.Memory.CaptureFlags, UnityEngine")
+                    ?? Type.GetType("UnityEngine.Profiling.Memory.Experimental.CaptureFlags, UnityEngine.CoreModule")
+                    ?? Type.GetType("UnityEngine.Profiling.Memory.Experimental.CaptureFlags, UnityEngine")
+                    ?? Type.GetType("UnityEditor.Profiling.Memory.Experimental.CaptureFlags, UnityEditor.CoreModule")
+                    ?? Type.GetType("UnityEditor.Profiling.Memory.Experimental.CaptureFlags, UnityEditor");
 
                 if (captureFlagsType != null)
                     captureFlags = Convert.ToInt32(Enum.ToObject(captureFlagsType, 0x1F));
