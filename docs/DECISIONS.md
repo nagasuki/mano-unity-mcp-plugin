@@ -210,3 +210,22 @@ repository's `docs/DECISIONS.md` and are referenced rather than duplicated.
   and debugger enable/disable remain separately verified.
 - Evidence (server repository):
   `docs/evidence/phase-7/gui-mode-required-smoke.json`; server decision D-035.
+
+## P-018 — Runtime capture helper supports interactive trigger/readiness
+- Status: implemented and verified through server smoke (2026-12-24); package
+  version remains 2.42.0 (development).
+- `Runtime/ManoPlayerCapture.cs` parses `-manoCaptureTrigger` and
+  `-manoCaptureReady`. When a trigger is supplied, after `-manoCaptureFrames`
+  it writes the ready file, waits up to 60s for the host-written trigger while
+  the player keeps running, then waits two frames, captures via existing
+  ScreenCapture logic, and exits. Ready-file and trigger-timeout failures use
+  exit codes 4/3 and log `[mano-runtime-capture]` messages. Non-interactive
+  capture behavior is unchanged.
+- Verified with server `scripts/headless-player-input-smoke.mjs` (24
+  assertions): a Space keydown delivered by the host changed the camera from
+  magenta to green and wrote a marker; CLI and MCP interactive captures
+  returned the green frame; missing inputs rejected. Evidence:
+  `docs/evidence/phase-6/player-input-smoke.json`; server D-047.
+- Limits: input is host-side Windows SendInput; the helper only synchronizes
+  readiness/trigger and captures. Requires the player to be rebuilt after this
+  package change; no mouse/text/continuous-session protocol is implemented.

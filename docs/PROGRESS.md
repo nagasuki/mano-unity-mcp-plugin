@@ -514,3 +514,12 @@ parity remains a separate, explicitly unverified caveat.
 - Verified via server `scripts/headless-gui-mode-required-smoke.mjs` (now 12
   assertions); both routes return mode_required/gui, no image payloads, CLI exit
   4. Evidence: `docs/evidence/phase-7/gui-mode-required-smoke.json`; server D-035.
+
+### Interactive player capture
+
+- `ManoPlayerCapture` now supports `-manoCaptureTrigger`/`-manoCaptureReady`:
+  it ready-signals after initial frames, waits for a host-written trigger, then
+  captures and exits. Verified via server `scripts/headless-player-input-smoke.mjs`
+  (24 assertions; real Space keydown changed the camera to green and wrote a
+  marker in CLI and MCP runs); evidence
+  `docs/evidence/phase-6/player-input-smoke.json`; server D-047.

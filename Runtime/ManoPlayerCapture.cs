@@ -16,6 +16,8 @@ namespace Mano.UnityMcp
         {
             string[] arguments = Environment.GetCommandLineArgs();
             string capturePath = null;
+            string triggerPath = null;
+            string readyPath = null;
             int waitFrames = 2;
             for (int i = 0; i < arguments.Length; i++)
             {
@@ -31,6 +33,14 @@ namespace Mano.UnityMcp
                         waitFrames = parsed;
                     }
                 }
+                else if (arguments[i] == "-manoCaptureTrigger" && i + 1 < arguments.Length)
+                {
+                    triggerPath = arguments[i + 1];
+                }
+                else if (arguments[i] == "-manoCaptureReady" && i + 1 < arguments.Length)
+                {
+                    readyPath = arguments[i + 1];
+                }
             }
 
             if (string.IsNullOrEmpty(capturePath))
@@ -40,25 +50,70 @@ namespace Mano.UnityMcp
 
             GameObject host = new GameObject("Mano Player Capture");
             UnityEngine.Object.DontDestroyOnLoad(host);
-            host.AddComponent<ManoPlayerCaptureRunner>().Configure(capturePath, waitFrames);
+            host.AddComponent<ManoPlayerCaptureRunner>().Configure(capturePath, waitFrames, triggerPath, readyPath);
         }
     }
 
     public sealed class ManoPlayerCaptureRunner : MonoBehaviour
     {
         private string _capturePath;
+        private string _triggerPath;
+        private string _readyPath;
         private int _waitFrames;
 
-        public void Configure(string capturePath, int waitFrames)
+        public void Configure(string capturePath, int waitFrames, string triggerPath = null, string readyPath = null)
         {
             _capturePath = capturePath;
             _waitFrames = Mathf.Clamp(waitFrames, 0, 600);
+            _triggerPath = string.IsNullOrEmpty(triggerPath) ? null : triggerPath;
+            _readyPath = string.IsNullOrEmpty(readyPath) ? null : readyPath;
         }
 
         private IEnumerator Start()
         {
             for (int i = 0; i < _waitFrames; i++)
             {
+                yield return null;
+            }
+
+            // Interactive standalone-player capture: signal that the game loop
+            // and helper are ready, then wait for the host (which focuses this
+            // window, sends real OS keyboard input and writes the trigger).
+            if (!string.IsNullOrEmpty(_triggerPath))
+            {
+                if (!string.IsNullOrEmpty(_readyPath))
+                {
+                    try
+                    {
+                        string readyDirectory = Path.GetDirectoryName(_readyPath);
+                        if (!string.IsNullOrEmpty(readyDirectory))
+                        {
+                            Directory.CreateDirectory(readyDirectory);
+                        }
+                        File.WriteAllText(_readyPath, "ready\n");
+                    }
+                    catch (Exception error)
+                    {
+                        Debug.LogError("[mano-runtime-capture] could not write ready signal path=" + _readyPath + " error=" + error.Message);
+                        Application.Quit(4);
+                        yield break;
+                    }
+                    Debug.Log("[mano-runtime-capture] ready signal written path=" + _readyPath);
+                }
+                float deadline = Time.realtimeSinceStartup + 60f;
+                while (!File.Exists(_triggerPath) && Time.realtimeSinceStartup < deadline)
+                {
+                    yield return null;
+                }
+                if (!File.Exists(_triggerPath))
+                {
+                    Debug.LogError("[mano-runtime-capture] capture trigger was not written within 60 seconds path=" + _triggerPath);
+                    Application.Quit(3);
+                    yield break;
+                }
+                Debug.Log("[mano-runtime-capture] trigger observed path=" + _triggerPath);
+                // Let input-driven game state settle for a couple of frames.
+                yield return null;
                 yield return null;
             }
             yield return new WaitForEndOfFrame();
