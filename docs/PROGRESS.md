@@ -523,3 +523,15 @@ parity remains a separate, explicitly unverified caveat.
   (24 assertions; real Space keydown changed the camera to green and wrote a
   marker in CLI and MCP runs); evidence
   `docs/evidence/phase-6/player-input-smoke.json`; server D-047.
+
+### Live Editor view switching (2.43.0)
+
+- Added `editor/set-play-mode-view` (route count 342 -> 343): switches the
+  selected Editor PlayModeView to GameView or Device Simulator via the public
+  `UnityEditor.PlayModeWindow` API when present (reflection for 2021.3 API
+  compilation compatibility), with a `Window/General/...` menu fallback and
+  read-back verification. No scene/assets/Play Mode changes.
+- Package version bumped to 2.43.0. Used by server `manou view open` /
+  `mano_view` (server D-057, now D-058 route preference with execute-code
+  fallback for 2.42.0). Native verification evidence lives in the server repo
+  under `docs/evidence/phase-11/`.

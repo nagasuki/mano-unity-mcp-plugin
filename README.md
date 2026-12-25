@@ -11,7 +11,7 @@
 
 > **Mano Unity MCP fork.** This repository is a history-preserving derivative of
 > AnkleBreaker Unity MCP (pinned v2.41.5). The UPM package identity is
-> **`com.manostudio.unity-mcp`** (version 2.42.0), matching the native `manou`
+> **`com.manostudio.unity-mcp`** (version 2.43.0), matching the native `manou`
 > server/CLI. Upstream source, history, license and attribution are preserved.
 > Implementation progress and limits: [`docs/PROGRESS.md`](docs/PROGRESS.md).
 >
@@ -25,7 +25,7 @@
 
 [Install](#installation) · [Watch demos](#see-the-workflow) · [Dashboard](#dashboard-and-monitoring) · [Performance](#measured-improvements) · [Architecture](#how-it-works) · [Validation](#compatibility-and-validation)
 
-| 340 registered editor routes | Fair scheduling between agents | Multiplayer scenario tools |
+| 343 registered editor routes | Fair scheduling between agents | Multiplayer scenario tools |
 |:---:|:---:|:---:|
 | Scenes through optional integrations | FIFO per agent, grouped reads | MPPM controls and clone discovery |
 

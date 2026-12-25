@@ -861,6 +861,8 @@ namespace UnityMCP.Editor
                     return MCPEditorCommands.SetPlayMode(args);
                 case "editor/execute-menu-item":
                     return MCPEditorCommands.ExecuteMenuItem(args);
+                case "editor/set-play-mode-view":
+                    return MCPEditorCommands.SetPlayModeView(args);
                 case "editor/execute-code":
                     return MCPEditorCommands.ExecuteCode(args);
 

@@ -2,6 +2,11 @@
 
 All notable changes to this package will be documented in this file.
 
+## [2.43.0] - 2026-12-25
+
+### Added
+- `editor/set-play-mode-view` bridge route: switches the Unity Editor's selected PlayModeView to GameView or the Device Simulator view, reads the result back through Unity's `PlayModeWindow` API (reflection keeps the package compiling against the Unity 2021.3 API) and falls back to the matching Window/General menu item on older editors. The registered route count is now 343. Used by Mano's `manou view open` and `mano_view`.
+
 ## [2.41.5] - 2026-11-21
 
 ### Removed

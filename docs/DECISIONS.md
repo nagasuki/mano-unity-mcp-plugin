@@ -229,3 +229,24 @@ repository's `docs/DECISIONS.md` and are referenced rather than duplicated.
 - Limits: input is host-side Windows SendInput; the helper only synchronizes
   readiness/trigger and captures. Requires the player to be rebuilt after this
   package change; no mouse/text/continuous-session protocol is implemented.
+
+## P-019 — Native PlayModeView switch route for live Editor views
+- Status: implemented in package 2.43.0 (2026-12-25). Server feature: D-057.
+- Added `editor/set-play-mode-view` (343 registered routes). It accepts
+  `view: "game"|"GameView"` or `"simulator"|"SimulatorView"` and switches the
+  selected Unity Editor PlayModeView. On Unity 2022.2+ it calls
+  `UnityEditor.PlayModeWindow.SetViewType` and reads the result back with
+  `GetViewType` through reflection (keeps the package's Unity 2021.3 API
+  compilation compatibility). On older Editors, or if the API fails, it invokes
+  the matching `Window/General/Game` or `Window/General/Device Simulator` menu
+  item and reports `unverified:true` when only the menu was available. The
+  result includes `success`, `target`, `apiAvailable`, `before`, `viewType`,
+  `menuExecuted` and error details.
+- The route changes no scene, prefab or asset data and does not enter Play
+  Mode. The server's `manou view open`/`mano_view` prefers this native route and
+  keeps the existing `unity_execute_code` path as a fallback for plugin 2.42.0.
+- Package version 2.42.0 -> 2.43.0; route registry regenerated and checked.
+  Native verification is recorded in server
+  `docs/evidence/phase-11/view-window-smoke.json` and `docs/view-window.md`.
+- Limits: Editor GUI only; Device Simulator requires its Unity module; a modal
+  Editor dialog blocks bridge requests. No standalone player window.

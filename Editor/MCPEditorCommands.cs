@@ -58,6 +58,154 @@ namespace UnityMCP.Editor
             return new { success = result, menuPath };
         }
 
+        // ─── Live Editor views (GameView / Device Simulator) ───
+        // Unity's public PlayModeWindow API exists from 2022.2, while this
+        // package still compiles against the 2021.3 API. Reflection keeps that
+        // compatibility: on older editors the matching menu item is the fallback.
+        public static object SetPlayModeView(Dictionary<string, object> args)
+        {
+            string requested = args != null && args.ContainsKey("view") && args["view"] != null
+                ? args["view"].ToString().Trim()
+                : "";
+            string normalized = requested.Replace(" ", "").Replace("-", "").Replace("_", "").ToLowerInvariant();
+            string target;
+            string menuPath;
+            if (normalized == "game" || normalized == "gameview")
+            {
+                target = "GameView";
+                menuPath = "Window/General/Game";
+            }
+            else if (normalized == "simulator" || normalized == "simulatorview"
+                || normalized == "devicesimulator" || normalized == "devicesimulatorview")
+            {
+                target = "SimulatorView";
+                menuPath = "Window/General/Device Simulator";
+            }
+            else
+            {
+                return new Dictionary<string, object>
+                {
+                    { "success", false },
+                    { "target", (object)null },
+                    { "apiAvailable", false },
+                    { "error", "view must be 'game' (GameView) or 'simulator' (Device Simulator view)" },
+                };
+            }
+
+            var result = new Dictionary<string, object>
+            {
+                { "success", false },
+                { "target", target },
+                { "apiAvailable", false },
+            };
+
+            Type playModeWindowType = null;
+            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                playModeWindowType = assembly.GetType("UnityEditor.PlayModeWindow", false);
+                if (playModeWindowType != null) break;
+            }
+
+            MethodInfo getViewType = null;
+            MethodInfo setViewType = null;
+            Type viewTypes = null;
+            if (playModeWindowType != null)
+            {
+                const BindingFlags flags = BindingFlags.Public | BindingFlags.Static;
+                getViewType = playModeWindowType.GetMethod("GetViewType", flags, null, Type.EmptyTypes, null);
+                setViewType = playModeWindowType.GetMethod("SetViewType", flags);
+                viewTypes = playModeWindowType.GetNestedType("PlayModeViewTypes", BindingFlags.Public);
+            }
+            bool apiAvailable = getViewType != null && setViewType != null && viewTypes != null;
+            result["apiAvailable"] = apiAvailable;
+
+            if (apiAvailable)
+            {
+                try
+                {
+                    result["before"] = getViewType.Invoke(null, null).ToString();
+                }
+                catch (Exception error)
+                {
+                    result["beforeError"] = DescribeReflectionError(error);
+                }
+                try
+                {
+                    var desired = Enum.Parse(viewTypes, target);
+                    setViewType.Invoke(null, new object[] { desired });
+                    result["apiInvoked"] = true;
+                }
+                catch (Exception error)
+                {
+                    result["apiError"] = DescribeReflectionError(error);
+                }
+                try
+                {
+                    string current = getViewType.Invoke(null, null).ToString();
+                    result["viewType"] = current;
+                    if (current == target)
+                    {
+                        result["success"] = true;
+                        return result;
+                    }
+                }
+                catch (Exception error)
+                {
+                    result["afterApiError"] = DescribeReflectionError(error);
+                }
+            }
+
+            try
+            {
+                result["menuExecuted"] = EditorApplication.ExecuteMenuItem(menuPath);
+            }
+            catch (Exception error)
+            {
+                result["menuError"] = error.Message;
+            }
+
+            if (apiAvailable)
+            {
+                try
+                {
+                    string finalType = getViewType.Invoke(null, null).ToString();
+                    result["viewType"] = finalType;
+                    if (finalType == target) result["success"] = true;
+                }
+                catch (Exception error)
+                {
+                    result["viewTypeError"] = DescribeReflectionError(error);
+                }
+                if (!(bool)result["success"])
+                {
+                    result["error"] = "Unity did not switch to " + target
+                        + "; the PlayModeWindow API and menu fallback (" + menuPath + ") were tried.";
+                }
+            }
+            else
+            {
+                bool menuOk = result.ContainsKey("menuExecuted")
+                    && result["menuExecuted"] is bool
+                    && (bool)result["menuExecuted"];
+                result["success"] = menuOk;
+                result["unverified"] = true;
+                if (!menuOk)
+                {
+                    result["error"] = "PlayModeWindow API is unavailable in this Unity version and the menu fallback ("
+                        + menuPath + ") returned false.";
+                }
+            }
+            return result;
+        }
+
+        private static string DescribeReflectionError(Exception error)
+        {
+            var inner = error is TargetInvocationException && error.InnerException != null
+                ? error.InnerException
+                : error;
+            return inner.Message;
+        }
+
         // ─── Roslyn via Reflection ───
         // Roslyn types are accessed purely through reflection so that the plugin compiles
         // even when the Microsoft.CodeAnalysis assemblies aren't directly referenced
